@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { layerPlacement } from "../src/placement";
 import { initGpu, PreviewLayer } from "../src/PreviewLayer";
 import { initRuntime } from "../src/runtime";
 import type { FramePair } from "../src/frames";
@@ -81,7 +82,7 @@ function bitmap(width = 8, height = 6) {
   };
   return b as unknown as ImageBitmap & { close: ReturnType<typeof vi.fn> };
 }
-const pair = (nonce = 1): FramePair => ({ sdr: bitmap(), gain: bitmap(), nonce, headroom: 2, geometry: "" });
+const pair = (nonce = 1): FramePair => ({ sdr: bitmap(), gain: bitmap(), width: 8, height: 6, nonce, headroom: 2, geometry: "" });
 
 const RECT = { x: 0, y: 0, w: 80, h: 60 };
 const props = (p: FramePair) => ({ pair: p, headroom: 2, weight: 1, rect: RECT });
@@ -186,6 +187,20 @@ describe("PreviewLayer", () => {
     await tick();
     return view;
   }
+
+  it("is placed over the photo as core places the photo canvas, from the frame's size", async () => {
+    const view = await shown();
+    expect(view.render()?.props?.style).toEqual({ ...layerPlacement(RECT, { width: 8, height: 6 }), pointerEvents: "none" });
+    expect(view.render()?.props?.style).toMatchObject({ width: "8px", height: "6px" });
+  });
+
+  it("keeps the frame's size for its box while the store has closed the pair's bitmaps", async () => {
+    const p = pair();
+    const view = await shown(p);
+    p.sdr.close();
+    p.gain.close();
+    expect(view.render()?.props?.style).toMatchObject({ width: "8px", height: "6px" });
+  });
 
   it("draws the pair once the GPU is up, sized to the pair", async () => {
     const p = pair();

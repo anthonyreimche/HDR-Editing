@@ -4,6 +4,7 @@
 import type { CSSProperties, ReactElement } from "react";
 import { readbackBitmap } from "./frame";
 import type { FramePair } from "./frames";
+import { layerPlacement } from "./placement";
 import { api, h } from "./runtime";
 import type { OverlayRect } from "./safelight";
 import { visualizeImage } from "./visualize";
@@ -26,11 +27,7 @@ export function VisualizeLayer(props: { pair: FramePair; headroom: number; rect:
   }, [props.pair, props.headroom]);
 
   const style: CSSProperties = {
-    position: "absolute",
-    left: `${props.rect.x}px`,
-    top: `${props.rect.y}px`,
-    width: `${props.rect.w}px`,
-    height: `${props.rect.h}px`,
+    ...layerPlacement(props.rect, props.pair),
     imageRendering: "pixelated",
     pointerEvents: "none",
   };

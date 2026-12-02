@@ -6,6 +6,9 @@ import { quantizeHeadroom, type GainParams } from "./model";
 export const EXT_ID = "hdr-editing";
 export const STAGE_ID = `${EXT_ID}.gain`;
 export const PANEL_ID = `${EXT_ID}.panel`;
+/** The Develop panel's registered title. The dock header shows the extension's
+ *  name, but core's Panel matches this one to drop its own header. */
+export const PANEL_TITLE = "HDR";
 export const OVERLAY_ID = `${EXT_ID}.overlay`;
 export const PROCESSOR_ID = `${EXT_ID}.export`;
 

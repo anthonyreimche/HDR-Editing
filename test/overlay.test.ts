@@ -315,7 +315,7 @@ describe("HdrOverlay: who owns the bitmaps", () => {
     await mountWithPanel();
     const { sdr, gain } = await answer(0);
     const s = store().getState();
-    expect(s.pair).toEqual({ sdr, gain, nonce: 1, headroom: 2, geometry: geometryOf(LIVE) });
+    expect(s.pair).toEqual({ sdr, gain, width: 8, height: 6, nonce: 1, headroom: 2, geometry: geometryOf(LIVE) });
     expect(s.samples?.sdr).toMatchObject({ width: 8, height: 6 });
     expect(s.samples?.gain).toMatchObject({ width: 8, height: 6 });
   });
@@ -368,7 +368,7 @@ describe("HdrOverlay: who owns the bitmaps", () => {
     drawFails = true;
     await mountWithPanel();
     const { sdr, gain } = await answer(0);
-    expect(store().getState().pair).toEqual({ sdr, gain, nonce: 1, headroom: 2, geometry: geometryOf(LIVE) });
+    expect(store().getState().pair).toEqual({ sdr, gain, width: 8, height: 6, nonce: 1, headroom: 2, geometry: geometryOf(LIVE) });
     expect(store().getState().samples).toBeNull();
     expect(sdr.close).not.toHaveBeenCalled();
     expect(gain.close).not.toHaveBeenCalled();
@@ -377,7 +377,7 @@ describe("HdrOverlay: who owns the bitmaps", () => {
   });
 
   it("publishPair(null) clears the store", () => {
-    const a = { sdr: bitmap(), gain: bitmap(), nonce: 1, headroom: 2, geometry: "" };
+    const a = { sdr: bitmap(), gain: bitmap(), width: 8, height: 6, nonce: 1, headroom: 2, geometry: "" };
     publishPair(a);
     publishPair(null);
     expect(a.sdr.close).toHaveBeenCalledTimes(1);

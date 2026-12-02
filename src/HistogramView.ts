@@ -1,6 +1,7 @@
 // The HDR histogram: stops from -8 up to the headroom, the SDR range in the
-// muted text colour, the range above SDR white in the accent colour, a line
-// at SDR white. Its own file name: histogram.ts holds the maths, and the two
+// muted text colour, the range above SDR white in the primary text colour (the
+// accent is the muted grey in some themes; the two text colours differ in
+// every one), a line at SDR white. Its own file name: histogram.ts holds the maths, and the two
 // names must not differ only by case (Windows and macOS treat them as one).
 
 import type { ReactElement } from "react";
@@ -24,7 +25,8 @@ export function HistogramView(): ReactElement {
     [samples, headroom],
   );
   if (!hist) {
-    return h("div", { style: { height: HEIGHT, fontSize: 11, color: tokens.textMuted, display: "flex", alignItems: "center", justifyContent: "center" } }, "No frame");
+    // Empty, as core's histogram is with no data, at the height it will take.
+    return h("div", { role: "img", "aria-label": "HDR histogram: no frame", title: "No frame", style: { height: HEIGHT } });
   }
   const peak = Math.max(1, ...hist.bins);
   const n = hist.bins.length;
@@ -35,7 +37,7 @@ export function HistogramView(): ReactElement {
       width: 0.9,
       y: HEIGHT - (HEIGHT * Math.sqrt(count)) / Math.sqrt(peak),
       height: (HEIGHT * Math.sqrt(count)) / Math.sqrt(peak),
-      fill: i < hist.firstHdrBin ? tokens.textMuted : tokens.accent,
+      fill: i < hist.firstHdrBin ? tokens.textMuted : tokens.textPrimary,
     }),
   );
   return h(

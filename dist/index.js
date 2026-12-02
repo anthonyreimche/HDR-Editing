@@ -135,7 +135,7 @@ var b = [
 	4,
 	8
 ];
-function ee(e, t) {
+function x(e, t) {
 	let n = t.content, r = (e) => n + e <= t.end;
 	if (!r(8)) return null;
 	let i = e[n];
@@ -189,7 +189,7 @@ function ee(e, t) {
 		entries: d
 	} : null;
 }
-function te(e) {
+function ee(e) {
 	let t = e.version === 2, n = [];
 	for (let r of e.entries) {
 		n.push(..._(r.id, t ? 4 : 2)), e.version > 0 && n.push(..._(r.method, 2)), n.push(..._(r.dataReference, 2), ..._(r.base, e.baseOffsetSize), ..._(r.extents.length, 2));
@@ -204,7 +204,7 @@ function te(e) {
 		e.baseOffsetSize << 4 | e.indexSize
 	], _(e.entries.length, t ? 4 : 2), n);
 }
-function x(e) {
+function S(e) {
 	let t = h(e, 0, e.length)?.find((e) => e.type === "meta");
 	if (!t || t.end - t.content < 4 || e[t.content] !== 0) return null;
 	let n = h(e, t.content + 4, t.end);
@@ -213,11 +213,11 @@ function x(e) {
 		children: n
 	};
 }
-function ne(e, t) {
+function te(e, t) {
 	let n = e[t.content] === 1;
 	return t.end - t.content >= (n ? 8 : 6) ? g(e, t.content + 4, n ? 4 : 2) : null;
 }
-function re(e, t) {
+function ne(e, t) {
 	let n = e[t.content];
 	if (n > 1) return null;
 	let r = n === 0 ? 2 : 4, i = t.content + 4, a = h(e, i + r, t.end);
@@ -246,7 +246,7 @@ function re(e, t) {
 		items: o
 	};
 }
-function ie(e, t) {
+function re(e, t) {
 	let n = e[t.content];
 	if (n > 1) return null;
 	let r = n === 0 ? 2 : 4, i = h(e, t.content + 4, t.end);
@@ -263,8 +263,8 @@ function ie(e, t) {
 	}
 	return a;
 }
-function S(e) {
-	let t = /* @__PURE__ */ new Map(), n = x(e)?.children.find((e) => e.type === "iloc"), r = n && ee(e, n);
+function C(e) {
+	let t = /* @__PURE__ */ new Map(), n = S(e)?.children.find((e) => e.type === "iloc"), r = n && x(e, n);
 	if (!r) return t;
 	for (let n of r.entries) {
 		if (n.method !== 0 || n.dataReference !== 0) continue;
@@ -283,8 +283,8 @@ function S(e) {
 	}
 	return t;
 }
-function ae(e) {
-	let t = x(e), n = t?.children.find((e) => e.type === "iinf"), r = t?.children.find((e) => e.type === "iref"), i = (n && re(e, n))?.items.find((e) => e.type === "Exif"), a = r && ie(e, r), o = i && S(e).get(i.id), s = i && a?.get(i.id)?.[0];
+function ie(e) {
+	let t = S(e), n = t?.children.find((e) => e.type === "iinf"), r = t?.children.find((e) => e.type === "iref"), i = (n && ne(e, n))?.items.find((e) => e.type === "Exif"), a = r && re(e, r), o = i && C(e).get(i.id), s = i && a?.get(i.id)?.[0];
 	if (!o || o.length < 4 || s === void 0) return null;
 	let c = g(o, 0, 4);
 	return 4 + c <= o.length ? {
@@ -292,10 +292,10 @@ function ae(e) {
 		describes: s
 	} : null;
 }
-var C = (e, t) => e.length === t.length && e.every((e, n) => e === t[n]);
-function w(e, t) {
+var w = (e, t) => e.length === t.length && e.every((e, n) => e === t[n]);
+function T(e, t) {
 	if (t.length === 0) return null;
-	let n = x(e);
+	let n = S(e);
 	if (!n) return null;
 	let r = (e) => n.children.find((t) => t.type === e), [i, a, o, s] = [
 		r("pitm"),
@@ -304,7 +304,7 @@ function w(e, t) {
 		r("iref")
 	];
 	if (!i || !a || !o) return null;
-	let c = ne(e, i), l = ee(e, a), u = re(e, o);
+	let c = te(e, i), l = x(e, a), u = ne(e, o);
 	if (s && e[s.content] > 1 || c === null || !l || !u) return null;
 	let d = Math.max(...u.items.map((e) => e.id), ...l.entries.map((e) => e.id)) + 1;
 	if (d >= 2 ** 16 || l.offsetSize === 0 || l.lengthSize === 0) return null;
@@ -323,52 +323,52 @@ function w(e, t) {
 		0,
 		0,
 		0
-	], h), b = l.version === 2 ? 4 : 2, ie = l.version > 0 ? 2 : 0, S = l.indexSize + l.offsetSize + l.lengthSize, ae = b + ie + 2 + l.baseOffsetSize + 2 + S, C = (e) => e.end - e.start, w = p.length - C(o) + g.length - (s ? C(s) : 0) + ae, T = new Uint8Array(4 + t.length);
-	T.set(t, 4);
-	let se = e.length + w + 8, E = {
+	], h), b = l.version === 2 ? 4 : 2, re = l.version > 0 ? 2 : 0, C = l.indexSize + l.offsetSize + l.lengthSize, ie = b + re + 2 + l.baseOffsetSize + 2 + C, w = (e) => e.end - e.start, T = p.length - w(o) + g.length - (s ? w(s) : 0) + ie, E = new Uint8Array(4 + t.length);
+	E.set(t, 4);
+	let oe = e.length + T + 8, D = {
 		...l,
 		entries: l.entries.map((e) => e.method !== 0 || e.dataReference !== 0 || !e.extents.some((t) => e.base + t.offset >= n.box.end) ? e : l.baseOffsetSize > 0 ? {
 			...e,
-			base: e.base + w
+			base: e.base + T
 		} : {
 			...e,
 			extents: e.extents.map((e) => ({
 				...e,
-				offset: e.offset + w
+				offset: e.offset + T
 			}))
 		})
 	};
-	if (E.entries.push({
+	if (D.entries.push({
 		id: d,
 		method: 0,
 		dataReference: 0,
 		base: 0,
 		extents: [{
 			index: 0,
-			offset: se,
-			length: T.length
+			offset: oe,
+			length: E.length
 		}]
-	}), !E.entries.every((e) => v(e.base, l.baseOffsetSize) && e.extents.every((e) => v(e.offset, l.offsetSize) && v(e.length, l.lengthSize)))) return null;
-	let D = [];
-	for (let t of n.children) t === a ? D.push(te(E)) : t === o ? D.push(p) : t === s ? D.push(g) : D.push(e.subarray(t.start, t.end)), t === o && !s && D.push(g);
-	let O = y("meta", Array.from(e.subarray(n.box.content, n.box.content + 4)), ...D);
-	if (O.length - C(n.box) !== w) return null;
-	let k = y("mdat", T), A = new Uint8Array(e.length + w + k.length);
-	return A.set(e.subarray(0, n.box.start)), A.set(O, n.box.start), A.set(e.subarray(n.box.end), n.box.start + O.length), A.set(k, e.length + w), oe(e, A, t, c) ? A : null;
+	}), !D.entries.every((e) => v(e.base, l.baseOffsetSize) && e.extents.every((e) => v(e.offset, l.offsetSize) && v(e.length, l.lengthSize)))) return null;
+	let O = [];
+	for (let t of n.children) t === a ? O.push(ee(D)) : t === o ? O.push(p) : t === s ? O.push(g) : O.push(e.subarray(t.start, t.end)), t === o && !s && O.push(g);
+	let k = y("meta", Array.from(e.subarray(n.box.content, n.box.content + 4)), ...O);
+	if (k.length - w(n.box) !== T) return null;
+	let A = y("mdat", E), j = new Uint8Array(e.length + T + A.length);
+	return j.set(e.subarray(0, n.box.start)), j.set(k, n.box.start), j.set(e.subarray(n.box.end), n.box.start + k.length), j.set(A, e.length + T), ae(e, j, t, c) ? j : null;
 }
-function oe(e, t, n, r) {
+function ae(e, t, n, r) {
 	if (!h(t, 0, t.length)) return !1;
-	let i = S(t);
-	for (let [t, n] of S(e)) {
+	let i = C(t);
+	for (let [t, n] of C(e)) {
 		let e = i.get(t);
-		if (!e || !C(e, n)) return !1;
+		if (!e || !w(e, n)) return !1;
 	}
-	let a = ae(t);
-	return a !== null && a.describes === r && C(a.tiff, n);
+	let a = ie(t);
+	return a !== null && a.describes === r && w(a.tiff, n);
 }
 //#endregion
 //#region src/jpeg.ts
-function T(e) {
+function E(e) {
 	if (e.length < 4 || e[0] !== 255 || e[1] !== 216) throw Error("[hdr-editing] not a JPEG");
 	let t = [], n = 2;
 	for (; n + 4 <= e.length;) {
@@ -398,10 +398,10 @@ function T(e) {
 	}
 	throw Error("[hdr-editing] JPEG has no scan");
 }
-var se = (e) => e >= 192 && e <= 207 && e !== 196 && e !== 200 && e !== 204;
-function E(e) {
+var oe = (e) => e >= 192 && e <= 207 && e !== 196 && e !== 200 && e !== 204;
+function D(e) {
 	try {
-		let { segments: t } = T(e), n = t.find((e) => se(e.marker));
+		let { segments: t } = E(e), n = t.find((e) => oe(e.marker));
 		if (!n) return null;
 		let r = n.start + 4;
 		return {
@@ -412,10 +412,10 @@ function E(e) {
 		return null;
 	}
 }
-function D(e, t) {
+function O(e, t) {
 	return e.subarray(t.start + 4, t.end);
 }
-function O(e, t) {
+function k(e, t) {
 	let n = t.length + 2;
 	if (n > 65535) throw Error("[hdr-editing] JPEG segment too long");
 	let r = new Uint8Array(n + 2);
@@ -426,99 +426,99 @@ function O(e, t) {
 		n & 255
 	]), r.set(t, 4), r;
 }
-function k(e) {
+function A(e) {
 	let t = new Uint8Array(e.reduce((e, t) => e + t.length, 0)), n = 0;
 	for (let r of e) t.set(r, n), n += r.length;
 	return t;
 }
-var A = (e) => new TextEncoder().encode(e);
-function j(e, t) {
+var j = (e) => new TextEncoder().encode(e);
+function M(e, t) {
 	if (e.length < t.length) return !1;
 	for (let n = 0; n < t.length; n++) if (e[n] !== t[n]) return !1;
 	return !0;
 }
 //#endregion
 //#region src/exif.ts
-var M = Uint8Array.of(69, 120, 105, 102, 0, 0), ce = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), N = (e, t) => String.fromCharCode(e[t], e[t + 1], e[t + 2], e[t + 3]);
-function le(e) {
+var N = Uint8Array.of(69, 120, 105, 102, 0, 0), se = Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), P = (e, t) => String.fromCharCode(e[t], e[t + 1], e[t + 2], e[t + 3]);
+function ce(e) {
 	if (e.length < 8) return null;
 	let t = e[0] === 73 && e[1] === 73 && e[2] === 42 && e[3] === 0, n = e[0] === 77 && e[1] === 77 && e[2] === 0 && e[3] === 42;
 	return t || n ? e : null;
 }
-function ue(e) {
-	for (let t of T(e).segments) {
+function le(e) {
+	for (let t of E(e).segments) {
 		if (t.marker !== 225) continue;
-		let n = D(e, t);
-		if (j(n, M)) return n.subarray(M.length);
+		let n = O(e, t);
+		if (M(n, N)) return n.subarray(N.length);
 	}
 	return null;
 }
-function de(e) {
-	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = ce.length;
+function ue(e) {
+	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = se.length;
 	for (; n + 12 <= e.length;) {
 		let r = t.getUint32(n), i = n + 8;
 		if (i + r + 4 > e.length) return null;
-		if (N(e, n + 4) === "eXIf") return e.subarray(i, i + r);
+		if (P(e, n + 4) === "eXIf") return e.subarray(i, i + r);
 		n = i + r + 4;
 	}
 	return null;
 }
-function fe(e) {
+function de(e) {
 	let t = new DataView(e.buffer, e.byteOffset, e.byteLength), n = 12;
 	for (; n + 8 <= e.length;) {
 		let r = t.getUint32(n + 4, !0), i = n + 8;
 		if (i + r > e.length) return null;
-		if (N(e, n) === "EXIF") {
+		if (P(e, n) === "EXIF") {
 			let t = e.subarray(i, i + r);
-			return j(t, M) ? t.subarray(M.length) : t;
+			return M(t, N) ? t.subarray(N.length) : t;
 		}
 		n = i + r + r % 2;
 	}
 	return null;
 }
-function pe(e) {
-	return e[0] === 255 && e[1] === 216 ? ue(e) : j(e, ce) ? de(e) : e.length >= 12 && N(e, 0) === "RIFF" && N(e, 8) === "WEBP" ? fe(e) : null;
+function fe(e) {
+	return e[0] === 255 && e[1] === 216 ? le(e) : M(e, se) ? ue(e) : e.length >= 12 && P(e, 0) === "RIFF" && P(e, 8) === "WEBP" ? de(e) : null;
 }
-function me(e) {
+function pe(e) {
 	try {
-		let t = pe(e);
-		return t && le(t);
+		let t = fe(e);
+		return t && ce(t);
 	} catch {
 		return null;
 	}
 }
 //#endregion
 //#region src/model.ts
-var P = 1 / 64, he = (e) => .2126 * e[0] + .7152 * e[1] + .0722 * e[2], ge = (e) => e < 0 ? 0 : e > 1 ? 1 : e;
-function _e(e) {
+var F = 1 / 64, me = (e) => .2126 * e[0] + .7152 * e[1] + .0722 * e[2], he = (e) => e < 0 ? 0 : e > 1 ? 1 : e;
+function ge(e) {
 	return e < .04045 ? e / 12.92 : ((e + .055) / 1.055) ** 2.4;
 }
-function ve(e) {
-	let t = ge(e);
+function _e(e) {
+	let t = he(e);
 	return t < .0031308 ? t * 12.92 : 1.055 * t ** (1 / 2.4) - .055;
 }
-function F(e) {
+function I(e) {
 	return Math.floor(Math.min(4, Math.max(.5, e)) * 10 + .5) / 10;
 }
-function ye(e, t, n, r) {
-	return (e + P) * 2 ** (t * F(n) * r) - P;
+function ve(e, t, n, r) {
+	return (e + F) * 2 ** (t * I(n) * r) - F;
 }
 //#endregion
 //#region src/frame.ts
-var I = Float64Array.from({ length: 256 }, (e, t) => _e(t / 255)), L = null;
-function R(e, t) {
+var L = Float64Array.from({ length: 256 }, (e, t) => ge(t / 255)), R = null;
+function z(e, t) {
 	let { width: n, height: r } = e;
 	if (n < 2 || r < 2) return null;
 	let i = Math.min(1, t / Math.max(n, r)), a = Math.max(1, Math.round(n * i)), o = Math.max(1, Math.round(r * i));
-	L ||= new OffscreenCanvas(a, o), L.width !== a && (L.width = a), L.height !== o && (L.height = o);
-	let s = L.getContext("2d", { willReadFrequently: !0 });
+	R ||= new OffscreenCanvas(a, o), R.width !== a && (R.width = a), R.height !== o && (R.height = o);
+	let s = R.getContext("2d", { willReadFrequently: !0 });
 	return s ? (s.globalCompositeOperation = "copy", s.imageSmoothingQuality = "high", s.drawImage(e, 0, 0, a, o), {
 		data: s.getImageData(0, 0, a, o).data,
 		width: a,
 		height: o
 	}) : null;
 }
-function be(e, t, n) {
+function ye(e, t, n) {
 	if (e.width === t && e.height === n) return e;
 	let r = new Uint8ClampedArray(t * n * 4), i = e.width / t, a = e.height / n, o = (t, n, r) => e.data[(n * e.width + t) * 4 + r];
 	for (let s = 0; s < n; s++) {
@@ -539,7 +539,7 @@ function be(e, t, n) {
 }
 //#endregion
 //#region src/jpeg-encode.ts
-var xe = Int32Array.from([
+var be = Int32Array.from([
 	0,
 	1,
 	8,
@@ -604,7 +604,7 @@ var xe = Int32Array.from([
 	55,
 	62,
 	63
-]), Se = [
+]), xe = [
 	16,
 	11,
 	10,
@@ -669,7 +669,7 @@ var xe = Int32Array.from([
 	100,
 	103,
 	99
-], Ce = [
+], Se = [
 	0,
 	1,
 	5,
@@ -686,7 +686,7 @@ var xe = Int32Array.from([
 	0,
 	0,
 	0
-], we = [
+], Ce = [
 	0,
 	1,
 	2,
@@ -699,7 +699,7 @@ var xe = Int32Array.from([
 	9,
 	10,
 	11
-], Te = [
+], we = [
 	0,
 	2,
 	1,
@@ -716,7 +716,7 @@ var xe = Int32Array.from([
 	0,
 	1,
 	125
-], Ee = [
+], Te = [
 	1,
 	2,
 	3,
@@ -879,13 +879,13 @@ var xe = Int32Array.from([
 	248,
 	249,
 	250
-], z = /* @__PURE__ */ new Float64Array(64);
-for (let e = 0; e < 8; e++) for (let t = 0; t < 8; t++) z[e * 8 + t] = (e === 0 ? Math.SQRT1_2 : 1) * Math.cos((2 * t + 1) * e * Math.PI / 16) / 2;
-function De(e) {
+], B = /* @__PURE__ */ new Float64Array(64);
+for (let e = 0; e < 8; e++) for (let t = 0; t < 8; t++) B[e * 8 + t] = (e === 0 ? Math.SQRT1_2 : 1) * Math.cos((2 * t + 1) * e * Math.PI / 16) / 2;
+function Ee(e) {
 	let t = Math.min(100, Math.max(1, Math.round(e))), n = t < 50 ? Math.floor(5e3 / t) : 200 - 2 * t;
-	return Uint8Array.from(Se, (e) => Math.min(255, Math.max(1, Math.floor((e * n + 50) / 100))));
+	return Uint8Array.from(xe, (e) => Math.min(255, Math.max(1, Math.floor((e * n + 50) / 100))));
 }
-function Oe(e, t) {
+function De(e, t) {
 	let n = /* @__PURE__ */ new Uint16Array(256), r = /* @__PURE__ */ new Uint8Array(256), i = 0, a = 0;
 	for (let o = 1; o <= 16; o++) {
 		for (let s = 0; s < e[o - 1]; s++) n[t[a]] = i, r[t[a]] = o, i++, a++;
@@ -896,7 +896,7 @@ function Oe(e, t) {
 		size: r
 	};
 }
-var ke = class {
+var Oe = class {
 	constructor() {
 		this.buf = /* @__PURE__ */ new Uint8Array(65536), this.len = 0, this.acc = 0, this.bits = 0;
 	}
@@ -917,35 +917,35 @@ var ke = class {
 		}
 		return this.buf.subarray(0, this.len);
 	}
-}, Ae = (e) => e === 0 ? 0 : 32 - Math.clz32(Math.abs(e)), je = (e, t) => e < 0 ? e + (1 << t) - 1 : e;
-function Me(e, t, n) {
+}, ke = (e) => e === 0 ? 0 : 32 - Math.clz32(Math.abs(e)), Ae = (e, t) => e < 0 ? e + (1 << t) - 1 : e;
+function je(e, t, n) {
 	for (let n = 0; n < 8; n++) for (let r = 0; r < 8; r++) {
 		let i = 0;
-		for (let t = 0; t < 8; t++) i += e[n * 8 + t] * z[r * 8 + t];
+		for (let t = 0; t < 8; t++) i += e[n * 8 + t] * B[r * 8 + t];
 		t[n * 8 + r] = i;
 	}
 	for (let e = 0; e < 8; e++) for (let r = 0; r < 8; r++) {
 		let i = 0;
-		for (let n = 0; n < 8; n++) i += t[n * 8 + r] * z[e * 8 + n];
+		for (let n = 0; n < 8; n++) i += t[n * 8 + r] * B[e * 8 + n];
 		n[e * 8 + r] = i;
 	}
 }
-function Ne(e, t, n, r = 90) {
-	let i = De(r), a = Oe(Ce, we), o = Oe(Te, Ee), s = new ke(), c = /* @__PURE__ */ new Float64Array(64), l = /* @__PURE__ */ new Float64Array(64), u = /* @__PURE__ */ new Float64Array(64), d = /* @__PURE__ */ new Int32Array(64), f = 0;
+function Me(e, t, n, r = 90) {
+	let i = Ee(r), a = De(Se, Ce), o = De(we, Te), s = new Oe(), c = /* @__PURE__ */ new Float64Array(64), l = /* @__PURE__ */ new Float64Array(64), u = /* @__PURE__ */ new Float64Array(64), d = /* @__PURE__ */ new Int32Array(64), f = 0;
 	for (let r = 0; r < n; r += 8) for (let p = 0; p < t; p += 8) {
 		for (let i = 0; i < 8; i++) {
 			let a = Math.min(r + i, n - 1) * t;
 			for (let n = 0; n < 8; n++) c[i * 8 + n] = e[a + Math.min(p + n, t - 1)] - 128;
 		}
-		Me(c, l, u);
+		je(c, l, u);
 		for (let e = 0; e < 64; e++) {
-			let t = xe[e], n = Math.round(u[t] / i[t]);
+			let t = be[e], n = Math.round(u[t] / i[t]);
 			d[e] = e === 0 ? n : Math.max(-1023, Math.min(1023, n));
 		}
 		let m = d[0] - f;
 		f = d[0];
-		let h = Ae(m);
-		s.write(a.code[h], a.size[h]), h > 0 && s.write(je(m, h), h);
+		let h = ke(m);
+		s.write(a.code[h], a.size[h]), h > 0 && s.write(Ae(m, h), h);
 		let g = 0;
 		for (let e = 1; e < 64; e++) {
 			let t = d[e];
@@ -954,34 +954,34 @@ function Ne(e, t, n, r = 90) {
 				continue;
 			}
 			for (; g > 15;) s.write(o.code[240], o.size[240]), g -= 16;
-			let n = Ae(t), r = g << 4 | n;
-			s.write(o.code[r], o.size[r]), s.write(je(t, n), n), g = 0;
+			let n = ke(t), r = g << 4 | n;
+			s.write(o.code[r], o.size[r]), s.write(Ae(t, n), n), g = 0;
 		}
 		g > 0 && s.write(o.code[0], o.size[0]);
 	}
 	let p = /* @__PURE__ */ new Uint8Array(65);
-	for (let e = 0; e < 64; e++) p[1 + e] = i[xe[e]];
-	return k([
+	for (let e = 0; e < 64; e++) p[1 + e] = i[be[e]];
+	return A([
 		Uint8Array.of(255, 216),
-		O(224, Uint8Array.of(74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0)),
-		O(219, p),
-		O(192, Uint8Array.of(8, n >> 8, n & 255, t >> 8, t & 255, 1, 1, 17, 0)),
-		O(196, Uint8Array.from([
+		k(224, Uint8Array.of(74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0)),
+		k(219, p),
+		k(192, Uint8Array.of(8, n >> 8, n & 255, t >> 8, t & 255, 1, 1, 17, 0)),
+		k(196, Uint8Array.from([
 			0,
+			...Se,
 			...Ce,
-			...we,
 			16,
-			...Te,
-			...Ee
+			...we,
+			...Te
 		])),
-		O(218, Uint8Array.of(1, 1, 0, 0, 63, 0)),
+		k(218, Uint8Array.of(1, 1, 0, 0, 63, 0)),
 		s.bytes(),
 		Uint8Array.of(255, 217)
 	]);
 }
 //#endregion
 //#region src/params.ts
-var B = "hdr-editing", Pe = `${B}.gain`, Fe = `${B}.panel`, Ie = `${B}.overlay`, Le = `${B}.export`, V = [
+var V = "hdr-editing", Ne = `${V}.gain`, Pe = `${V}.panel`, Fe = `${V}.overlay`, Ie = `${V}.export`, H = [
 	{
 		key: "on",
 		type: "float",
@@ -1036,41 +1036,41 @@ var B = "hdr-editing", Pe = `${B}.gain`, Fe = `${B}.panel`, Ie = `${B}.overlay`,
 		step: 1,
 		label: "Output"
 	}
-], H = Object.fromEntries(V.map((e) => [e.key, `${Pe}.${e.key}`])), Re = { [H.mode]: 1 }, ze = (e) => V.find((t) => t.key === e);
-function U(e, t) {
-	let n = ze(t), r = e[H[t]];
+], U = Object.fromEntries(H.map((e) => [e.key, `${Ne}.${e.key}`])), Le = { [U.mode]: 1 }, Re = (e) => H.find((t) => t.key === e);
+function W(e, t) {
+	let n = Re(t), r = e[U[t]];
 	return typeof r != "number" || !Number.isFinite(r) ? n.def : Math.min(n.max, Math.max(n.min, r));
 }
-function W(e) {
+function G(e) {
 	return {
-		on: U(e, "on") > .5,
-		headroom: F(U(e, "headroom")),
-		start: U(e, "start"),
-		rolloff: U(e, "rolloff"),
-		protection: U(e, "protection")
+		on: W(e, "on") > .5,
+		headroom: I(W(e, "headroom")),
+		start: W(e, "start"),
+		rolloff: W(e, "rolloff"),
+		protection: W(e, "protection")
 	};
 }
-var Be = W({});
-function Ve(e) {
+var ze = G({});
+function Be(e) {
 	let t = {};
-	return e.on !== void 0 && (t[H.on] = +!!e.on), e.headroom !== void 0 && (t[H.headroom] = e.headroom), e.start !== void 0 && (t[H.start] = e.start), e.rolloff !== void 0 && (t[H.rolloff] = e.rolloff), e.protection !== void 0 && (t[H.protection] = e.protection), t;
+	return e.on !== void 0 && (t[U.on] = +!!e.on), e.headroom !== void 0 && (t[U.headroom] = e.headroom), e.start !== void 0 && (t[U.start] = e.start), e.rolloff !== void 0 && (t[U.rolloff] = e.rolloff), e.protection !== void 0 && (t[U.protection] = e.protection), t;
 }
-function He() {
-	return Ve(Be);
+function Ve() {
+	return Be(ze);
 }
-function G(e) {
+function K(e) {
 	if (typeof e != "object" || !e) return !1;
 	let t = e.processVersion;
 	return typeof t == "number" && t >= 2;
 }
 //#endregion
 //#region src/pq.ts
-function Ue(e, t) {
+function He(e, t) {
 	if (t.width !== e.width || t.height !== e.height) throw Error(`[hdr-editing] the gain map is ${t.width}x${t.height}, the image ${e.width}x${e.height}`);
 }
 //#endregion
 //#region src/ultrahdr.ts
-var We = A("http://ns.adobe.com/xap/1.0/\0"), Ge = A("urn:iso:std:iso:ts:21496:-1\0"), Ke = A("MPF\0"), qe = A("Exif\0\0"), Je = A("ICC_PROFILE\0"), Ye = 224, K = 225, q = 226, Xe = 237, Ze = 90, J = (e) => String(Number(e.toPrecision(6)));
+var Ue = j("http://ns.adobe.com/xap/1.0/\0"), We = j("urn:iso:std:iso:ts:21496:-1\0"), Ge = j("MPF\0"), Ke = j("Exif\0\0"), qe = j("ICC_PROFILE\0"), Je = 224, Ye = 225, q = 226, Xe = 237, Ze = 90, J = (e) => String(Number(e.toPrecision(6)));
 function Qe(e) {
 	return [
 		"<x:xmpmeta",
@@ -1120,8 +1120,8 @@ function $e(e) {
 		"      hdrgm:GainMapMin=\"0\"",
 		`      hdrgm:GainMapMax="${J(e)}"`,
 		"      hdrgm:Gamma=\"1\"",
-		`      hdrgm:OffsetSDR="${J(P)}"`,
-		`      hdrgm:OffsetHDR="${J(P)}"`,
+		`      hdrgm:OffsetSDR="${J(F)}"`,
+		`      hdrgm:OffsetHDR="${J(F)}"`,
 		"      hdrgm:HDRCapacityMin=\"0\"",
 		`      hdrgm:HDRCapacityMax="${J(e)}"`,
 		"      hdrgm:BaseRenditionIsHDR=\"False\"/>",
@@ -1136,8 +1136,8 @@ function tt(e) {
 	return [t / n, 10 / n];
 }
 function nt() {
-	return O(q, new Uint8Array([
-		...Ge,
+	return k(q, new Uint8Array([
+		...We,
 		0,
 		0,
 		0,
@@ -1160,16 +1160,16 @@ function rt(e) {
 }
 function it(e, t, n) {
 	let r = /* @__PURE__ */ new Uint8Array(86), i = new DataView(r.buffer);
-	return r.set(Ke, 0), r.set([
+	return r.set(Ge, 0), r.set([
 		77,
 		77,
 		0,
 		42
-	], 4), i.setUint32(8, 8), i.setUint16(12, 3), i.setUint16(14, 45056), i.setUint16(16, 7), i.setUint32(18, 4), r.set(A("0100"), 22), i.setUint16(26, 45057), i.setUint16(28, 4), i.setUint32(30, 1), i.setUint32(34, 2), i.setUint16(38, 45058), i.setUint16(40, 7), i.setUint32(42, 32), i.setUint32(46, 50), i.setUint32(50, 0), i.setUint32(54, 196608), i.setUint32(58, e), i.setUint32(62, 0), i.setUint32(70, 0), i.setUint32(74, t), i.setUint32(78, n), O(q, r);
+	], 4), i.setUint32(8, 8), i.setUint16(12, 3), i.setUint16(14, 45056), i.setUint16(16, 7), i.setUint32(18, 4), r.set(j("0100"), 22), i.setUint16(26, 45057), i.setUint16(28, 4), i.setUint32(30, 1), i.setUint32(34, 2), i.setUint16(38, 45058), i.setUint16(40, 7), i.setUint32(42, 32), i.setUint32(46, 50), i.setUint32(50, 0), i.setUint32(54, 196608), i.setUint32(58, e), i.setUint32(62, 0), i.setUint32(70, 0), i.setUint32(74, t), i.setUint32(78, n), k(q, r);
 }
 function at(e, t) {
-	let n = D(e, t);
-	return t.marker === Ye ? "jfif" : t.marker === K && j(n, qe) ? "exif" : t.marker === q && j(n, Je) ? "icc" : t.marker === Xe ? "keep" : t.marker >= 224 && t.marker <= 239 ? "drop" : "table";
+	let n = O(e, t);
+	return t.marker === Je ? "jfif" : t.marker === Ye && M(n, Ke) ? "exif" : t.marker === q && M(n, qe) ? "icc" : t.marker === Xe ? "keep" : t.marker >= 224 && t.marker <= 239 ? "drop" : "table";
 }
 function ot(e, t) {
 	let n = t + 2 + (e[t + 2] << 8 | e[t + 3]);
@@ -1179,22 +1179,22 @@ function ot(e, t) {
 function st(e, t, n) {
 	if (!Number.isFinite(n)) throw Error(`[hdr-editing] headroom ${n} is not a number`);
 	if (t.length < 2 || t[0] !== 255 || t[1] !== 216) throw Error("[hdr-editing] the gain map is not a JPEG");
-	let r = F(n), i = k([
+	let r = I(n), i = A([
 		Uint8Array.of(255, 216),
-		O(K, new Uint8Array([...We, ...A($e(r))])),
-		O(q, new Uint8Array([...Ge, ...rt(r)])),
+		k(Ye, new Uint8Array([...Ue, ...j($e(r))])),
+		k(q, new Uint8Array([...We, ...rt(r)])),
 		t.subarray(2)
-	]), { segments: a, scan: o } = T(e), s = (t) => a.filter((n) => at(e, n) === t).map((t) => e.subarray(t.start, t.end)), c = k([
+	]), { segments: a, scan: o } = E(e), s = (t) => a.filter((n) => at(e, n) === t).map((t) => e.subarray(t.start, t.end)), c = A([
 		Uint8Array.of(255, 216),
 		...s("jfif"),
 		...s("exif"),
-		O(K, new Uint8Array([...We, ...A(Qe(i.length))])),
+		k(Ye, new Uint8Array([...Ue, ...j(Qe(i.length))])),
 		...s("icc"),
 		nt(),
 		...s("keep"),
 		...s("table")
 	]), l = e.subarray(o, ot(e, o)), u = c.length + Ze + l.length;
-	return k([
+	return A([
 		c,
 		it(u, i.length, u - (c.length + 8)),
 		l,
@@ -1237,7 +1237,7 @@ var dt = ut((e) => n().ui.notify(e)), ft = 80, pt = [{
 		},
 		{
 			value: "ultrahdr",
-			label: "Ultra HDR JPEG"
+			label: "Ultra HDR"
 		},
 		{
 			value: "avif",
@@ -1246,7 +1246,7 @@ var dt = ut((e) => n().ui.notify(e)), ft = 80, pt = [{
 	]
 }, {
 	key: "avifQuality",
-	label: "HDR AVIF quality",
+	label: "AVIF quality",
 	hint: "HDR AVIF only.",
 	type: "number",
 	default: ft,
@@ -1280,18 +1280,18 @@ function bt(e, t) {
 }
 async function xt(e, t, n, r, i) {
 	if (e.type !== "image/jpeg") return yt(e, t, "Ultra HDR needs the JPEG export format", i);
-	let a = new Uint8Array(await e.arrayBuffer()), o = E(a);
+	let a = new Uint8Array(await e.arrayBuffer()), o = D(a);
 	if (!o) throw Error("the exported JPEG has no size");
 	let s = await vt(t, r, i);
 	if (!bt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
-	return mt(st(a, Ne(ht(s), s.width, s.height, 90), n.headroom), "image/jpeg");
+	return mt(st(a, Me(ht(s), s.width, s.height, 90), n.headroom), "image/jpeg");
 }
 async function St(e, t, n, r, i, a) {
 	if (e.type !== "image/jpeg" && e.type !== "image/png" && e.type !== "image/webp") return yt(e, t, "HDR AVIF needs the JPEG, PNG or WebP export format", a);
 	let o = await Ct(e, t, i, a), s = await vt(t, i.longEdge, a);
 	if (!bt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
-	let c = be(s, o.width, o.height);
-	Ue(o, c);
+	let c = ye(s, o.width, o.height);
+	He(o, c);
 	let l = await a.encodeAvif(o, c, n.headroom, r);
 	if (!p(l)) throw Error("the AVIF has no colour box to mark as PQ");
 	return mt(await wt(l, e, t, a), "image/avif");
@@ -1307,16 +1307,16 @@ async function Ct(e, t, n, r) {
 	return a;
 }
 async function wt(e, t, n, r) {
-	let i = me(new Uint8Array(await t.arrayBuffer()));
-	return i ? w(e, i) || (r.warn(`[hdr-editing] the Exif metadata of ${n.id} couldn't be added to its HDR AVIF.`), r.notify(n, "was exported without its metadata: the HDR AVIF couldn't take it"), e) : e;
+	let i = pe(new Uint8Array(await t.arrayBuffer()));
+	return i ? T(e, i) || (r.warn(`[hdr-editing] the Exif metadata of ${n.id} couldn't be added to its HDR AVIF.`), r.notify(n, "was exported without its metadata: the HDR AVIF couldn't take it"), e) : e;
 }
 async function Tt(e, t, n, r, i) {
 	let a = n.output;
 	if (a !== "ultrahdr" && a !== "avif") return e;
 	try {
 		let o = await i.edit(t.id);
-		if (!o || !G(o.params)) return e;
-		let s = W(o.bag);
+		if (!o || !K(o.params)) return e;
+		let s = G(o.bag);
 		return s.on ? a === "ultrahdr" ? await xt(e, t, s, r.longEdge, i) : await St(e, t, s, _t(n.avifQuality), r, i) : e;
 	} catch (n) {
 		return yt(e, t, n instanceof Error ? n.message : String(n), i);
@@ -1352,7 +1352,7 @@ function Et() {
 				colorSpace: "srgb",
 				sharpenAmount: 0,
 				includeMetadata: !1
-			}, void 0, { paramBag: { ...Re } });
+			}, void 0, { paramBag: { ...Le } });
 			return r?.blob ?? null;
 		},
 		decode: async (e) => {
@@ -1361,7 +1361,7 @@ function Et() {
 				premultiplyAlpha: "none"
 			});
 			try {
-				return R(t, Infinity);
+				return z(t, Infinity);
 			} finally {
 				t.close();
 			}
@@ -1372,7 +1372,7 @@ function Et() {
 				premultiplyAlpha: "none"
 			});
 			try {
-				return R(t, Infinity);
+				return z(t, Infinity);
 			} finally {
 				t.close();
 			}
@@ -1398,11 +1398,13 @@ function Dt(e, t) {
 			return Promise.reject(e);
 		}
 	}, o = async (t) => {
-		let n = e.basis(), [r, i] = await Promise.allSettled([a(), a({ ...Re })]), o = r.status === "fulfilled" ? r.value : null, s = i.status === "fulfilled" ? i.value : null;
+		let n = e.basis(), [r, i] = await Promise.allSettled([a(), a({ ...Le })]), o = r.status === "fulfilled" ? r.value : null, s = i.status === "fulfilled" ? i.value : null;
 		return o && s && o.width >= 2 && o.width === s.width && o.height === s.height ? {
 			...n,
 			sdr: o,
 			gain: s,
+			width: o.width,
+			height: o.height,
 			nonce: t
 		} : (o?.close(), s?.close(), null);
 	}, s = async (e) => {
@@ -1442,11 +1444,26 @@ function Dt(e, t) {
 //#region src/preview-wgsl.ts
 var Ot = "\nstruct Params { headroom: f32, weight: f32, offset: f32, pad: f32 };\n@group(0) @binding(0) var sdrTex: texture_2d<f32>;\n@group(0) @binding(1) var gainTex: texture_2d<f32>;\n@group(0) @binding(2) var<uniform> params: Params;\n\nstruct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };\n\n@vertex fn vs(@builtin(vertex_index) i: u32) -> VOut {\n  var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));\n  var out: VOut;\n  out.pos = vec4f(p[i], 0.0, 1.0);\n  out.uv = vec2f((p[i].x + 1.0) * 0.5, (1.0 - p[i].y) * 0.5);\n  return out;\n}\n\nfn decode(c: vec3f) -> vec3f {\n  return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c < vec3f(0.04045));\n}\n\nfn encodeExtended(v: vec3f) -> vec3f {\n  let a = abs(v);\n  let e = select(1.055 * pow(a, vec3f(1.0 / 2.4)) - 0.055, a * 12.92, a < vec3f(0.0031308));\n  return sign(v) * e;\n}\n\nfn texel(t: texture_2d<f32>, uv: vec2f) -> vec4f {\n  let size = vec2f(textureDimensions(t));\n  return textureLoad(t, vec2i(clamp(uv * size, vec2f(0.0), size - 1.0)), 0);\n}\n\n@fragment fn fs(in: VOut) -> @location(0) vec4f {\n  let sdr = decode(texel(sdrTex, in.uv).rgb);\n  let r = texel(gainTex, in.uv).r;\n  let hdr = (sdr + params.offset) * exp2(r * params.headroom * params.weight) - params.offset;\n  return vec4f(encodeExtended(hdr), 1.0);\n}\n";
 function kt(e, t) {
-	return Math.min(1, Math.max(0, e / F(t)));
+	return Math.min(1, Math.max(0, e / I(t)));
+}
+//#endregion
+//#region src/placement.ts
+function At(e, t) {
+	let n = Math.max(1, t.width), r = Math.max(1, t.height), i = e.w / n, a = e.h / r;
+	return {
+		position: "absolute",
+		left: 0,
+		top: 0,
+		width: `${n}px`,
+		height: `${r}px`,
+		transformOrigin: "0 0",
+		transform: `translate(${e.x}px, ${e.y}px) scale(${i === a ? i : `${i}, ${a}`})`,
+		willChange: "transform"
+	};
 }
 //#endregion
 //#region src/PreviewLayer.ts
-async function At(e, t) {
+async function jt(e, t) {
 	let n = await navigator.gpu?.requestAdapter();
 	if (!n) return null;
 	let r = await n.requestDevice(), i = !1;
@@ -1490,7 +1507,7 @@ async function At(e, t) {
 		i || r.destroy();
 	}
 }
-function jt(e, t, n, r, i) {
+function Mt(e, t, n, r, i) {
 	if (n.sdr.width === 0 || n.gain.width === 0) return;
 	let { device: a, context: o, pipeline: s, uniforms: c } = e;
 	t.width !== n.sdr.width && (t.width = n.sdr.width), t.height !== n.sdr.height && (t.height = n.sdr.height);
@@ -1503,9 +1520,9 @@ function jt(e, t, n, r, i) {
 		return a.queue.copyExternalImageToTexture({ source: e }, { texture: t }, [e.width, e.height]), t;
 	}, u = l(n.sdr), d = l(n.gain);
 	a.queue.writeBuffer(c, 0, new Float32Array([
-		F(r),
+		I(r),
 		i,
-		P,
+		F,
 		0
 	]));
 	let f = a.createBindGroup({
@@ -1537,7 +1554,7 @@ function jt(e, t, n, r, i) {
 	}] });
 	m.setPipeline(s), m.setBindGroup(0, f), m.draw(3), m.end(), a.queue.submit([p.finish()]), u.destroy(), d.destroy();
 }
-function Mt(e) {
+function Nt(e) {
 	let { useEffect: t, useRef: i, useState: a } = n().react, o = i(null), s = i(null), c = i(e), l = i(!1), [u, d] = a(!1), f = (e, t) => {
 		l.current || (l.current = !0, console.warn(`[hdr-editing] The HDR preview was hidden: ${e}.`, t)), d(!0);
 	};
@@ -1545,7 +1562,7 @@ function Mt(e) {
 		c.current = e;
 	}), t(() => {
 		let e = !0, t = o.current;
-		if (t) return At(t, (t, n) => {
+		if (t) return jt(t, (t, n) => {
 			e && f(t, n);
 		}).then((n) => {
 			if (!e) {
@@ -1558,7 +1575,7 @@ function Mt(e) {
 			}
 			s.current = n;
 			let r = c.current;
-			jt(n, t, r.pair, r.headroom, r.weight);
+			Mt(n, t, r.pair, r.headroom, r.weight);
 		}).catch((t) => {
 			e && f("the GPU could not be set up", t);
 		}), () => {
@@ -1567,7 +1584,7 @@ function Mt(e) {
 	}, []), t(() => {
 		let t = s.current;
 		if (t && o.current) try {
-			jt(t, o.current, e.pair, e.headroom, e.weight);
+			Mt(t, o.current, e.pair, e.headroom, e.weight);
 		} catch (e) {
 			f("drawing failed", e);
 		}
@@ -1578,29 +1595,25 @@ function Mt(e) {
 	]), u ? null : r("canvas", {
 		ref: o,
 		style: {
-			position: "absolute",
-			left: `${e.rect.x}px`,
-			top: `${e.rect.y}px`,
-			width: `${e.rect.w}px`,
-			height: `${e.rect.h}px`,
+			...At(e.rect, e.pair),
 			pointerEvents: "none"
 		}
 	});
 }
 //#endregion
 //#region src/preview-support.ts
-var Nt = {
+var Pt = {
 	checking: "Checking the display…",
 	"no-hdr-display": "This display isn't in HDR mode. Turn on HDR in the system's display settings.",
 	"no-webgpu": "The HDR preview needs WebGPU, which isn't available here."
-}, Pt = "(dynamic-range: high)";
-function Ft() {
+}, Ft = "(dynamic-range: high)";
+function It() {
 	return {
-		hdrDisplay: () => window.matchMedia(Pt).matches,
+		hdrDisplay: () => window.matchMedia(Ft).matches,
 		adapter: async () => !!await navigator.gpu?.requestAdapter()
 	};
 }
-async function It(e = Ft()) {
+async function Lt(e = It()) {
 	if (!e.hdrDisplay()) return "no-hdr-display";
 	try {
 		return await e.adapter() ? "ok" : "no-webgpu";
@@ -1611,8 +1624,8 @@ async function It(e = Ft()) {
 //#endregion
 //#region src/store.ts
 var Y = null;
-function Lt() {
-	Rt(), Y = n().stores.create((e, t) => ({
+function Rt() {
+	zt(), Y = n().stores.create((e, t) => ({
 		pair: null,
 		samples: null,
 		panels: 0,
@@ -1636,24 +1649,24 @@ function X() {
 	if (!Y) throw Error("[hdr-editing] store() called before activate()");
 	return Y;
 }
-function Rt() {
+function zt() {
 	Y?.getState().setPair(null, null);
 }
-var zt = null;
+var Z = null;
 function Bt() {
 	Vt();
 	let e = 0, t = () => {
 		let t = ++e;
-		It().then((n) => {
+		Lt().then((n) => {
 			t === e && Y?.getState().setSupport(n);
 		});
-	}, n = window.matchMedia(Pt);
-	n.addEventListener("change", t), zt = () => {
+	}, n = window.matchMedia(Ft);
+	n.addEventListener("change", t), Z = () => {
 		e++, n.removeEventListener("change", t);
 	}, t();
 }
 function Vt() {
-	zt?.(), zt = null;
+	Z?.(), Z = null;
 }
 //#endregion
 //#region src/visualize.ts
@@ -1678,16 +1691,16 @@ var Ht = [
 		55,
 		95
 	]
-], Ut = .01, Z = [
+], Ut = .01, Q = [
 	0,
 	0,
 	0
 ];
 function Wt(e, t, n, r, i, a, o) {
-	Z[0] = I[n], Z[1] = I[r], Z[2] = I[i];
-	let s = he(Z), c = Math.log2(Math.max(ye(s, a / 255, o, 1), 1e-6));
+	Q[0] = L[n], Q[1] = L[r], Q[2] = L[i];
+	let s = me(Q), c = Math.log2(Math.max(ve(s, a / 255, o, 1), 1e-6));
 	if (c <= Ut) {
-		let n = Math.round(Math.round(ve(s) * 255) * .5);
+		let n = Math.round(Math.round(_e(s) * 255) * .5);
 		e[t] = n, e[t + 1] = n, e[t + 2] = n;
 		return;
 	}
@@ -1708,16 +1721,12 @@ var Kt = 1024;
 function qt(e) {
 	let { useEffect: t, useRef: i } = n().react, a = i(null);
 	return t(() => {
-		let t = a.current, n = R(e.pair.sdr, Kt), r = R(e.pair.gain, Kt);
+		let t = a.current, n = z(e.pair.sdr, Kt), r = z(e.pair.gain, Kt);
 		t && n && r && (t.width = n.width, t.height = n.height, t.getContext("2d")?.putImageData(new ImageData(Gt(n, r, e.headroom), n.width, n.height), 0, 0));
 	}, [e.pair, e.headroom]), r("canvas", {
 		ref: a,
 		style: {
-			position: "absolute",
-			left: `${e.rect.x}px`,
-			top: `${e.rect.y}px`,
-			width: `${e.rect.w}px`,
-			height: `${e.rect.h}px`,
+			...At(e.rect, e.pair),
 			imageRendering: "pixelated",
 			pointerEvents: "none"
 		}
@@ -1734,7 +1743,7 @@ function Zt(e) {
 function Qt(e) {
 	let t = null;
 	if (e) try {
-		let n = R(e.sdr, 256), r = R(e.gain, 256);
+		let n = z(e.sdr, 256), r = z(e.gain, 256);
 		n && r && (t = {
 			sdr: n,
 			gain: r
@@ -1745,7 +1754,7 @@ function Qt(e) {
 	X().getState().setPair(e, t);
 }
 function $t() {
-	let { useEffect: e, useRef: t, useState: i } = n().react, a = n().stores.useDevelopStore, o = a((e) => e.photoId), s = a((e) => e.previewParams ?? e.params), c = a((e) => e.previewParamBag ?? e.paramBag), l = a((e) => Object.keys(e.bypassedPanels).length > 0), { rect: u, nonce: d } = n().develop.useDevelopOverlay(), f = X()(), p = t(null), [, m] = i(0), h = W(c), g = !!o && h.on && G(s), _ = f.preview && f.support === "ok", v = g && (f.panels > 0 || _ || f.visualize);
+	let { useEffect: e, useRef: t, useState: i } = n().react, a = n().stores.useDevelopStore, o = a((e) => e.photoId), s = a((e) => e.previewParams ?? e.params), c = a((e) => e.previewParamBag ?? e.paramBag), l = a((e) => Object.keys(e.bypassedPanels).length > 0), { rect: u, nonce: d } = n().develop.useDevelopOverlay(), f = X()(), p = t(null), [, m] = i(0), h = G(c), g = !!o && h.on && K(s), _ = f.preview && f.support === "ok", v = g && (f.panels > 0 || _ || f.visualize);
 	e(() => n().settings.onChange((e) => {
 		e === "displayHeadroom" && m((e) => e + 1);
 	}), []), e(() => {
@@ -1754,7 +1763,7 @@ function $t() {
 			basis: () => {
 				let e = a.getState();
 				return {
-					headroom: W(e.previewParamBag ?? e.paramBag).headroom,
+					headroom: G(e.previewParamBag ?? e.paramBag).headroom,
 					geometry: Zt(e.previewParams ?? e.params)
 				};
 			},
@@ -1764,7 +1773,7 @@ function $t() {
 			}
 		}, Qt);
 		return p.current = e, () => {
-			e.stop(), p.current = null, Rt();
+			e.stop(), p.current = null, zt();
 		};
 	}, [v]), e(() => {
 		let e = !1;
@@ -1783,16 +1792,16 @@ function $t() {
 	]);
 	let y = f.pair;
 	if (!g || l || !u || !y || y.nonce !== d || y.geometry !== Zt(s)) return null;
-	let { headroom: b } = y, ee = kt(n().settings.get(Jt, 2), b);
+	let { headroom: b } = y, x = kt(n().settings.get(Jt, 2), b);
 	return r("div", { style: {
 		position: "absolute",
 		inset: 0,
 		pointerEvents: "none"
-	} }, _ ? r(Mt, {
+	} }, _ ? r(Nt, {
 		key: "preview",
 		pair: y,
 		headroom: b,
-		weight: ee,
+		weight: x,
 		rect: u
 	}) : null, f.visualize ? r(qt, {
 		key: "visualize",
@@ -1802,13 +1811,13 @@ function $t() {
 	}) : null);
 }
 function en(e, t, n) {
-	let r = Math.ceil(F(n)), i = (r - -8) * 4, a = new Uint32Array(i), o = 2 ** -8;
+	let r = Math.ceil(I(n)), i = (r - -8) * 4, a = new Uint32Array(i), o = 2 ** -8;
 	for (let r = 0; r < e.width * e.height; r++) {
-		let s = r * 4, c = he([
-			I[e.data[s]],
-			I[e.data[s + 1]],
-			I[e.data[s + 2]]
-		]), l = Math.log2(Math.max(ye(c, t.data[s] / 255, n, 1), o)), u = Math.ceil((l - -8) * 4 - 1e-9) - 1;
+		let s = r * 4, c = me([
+			L[e.data[s]],
+			L[e.data[s + 1]],
+			L[e.data[s + 2]]
+		]), l = Math.log2(Math.max(ve(c, t.data[s] / 255, n, 1), o)), u = Math.ceil((l - -8) * 4 - 1e-9) - 1;
 		a[Math.min(i - 1, Math.max(0, u))]++;
 	}
 	return {
@@ -1820,31 +1829,29 @@ function en(e, t, n) {
 }
 //#endregion
 //#region src/HistogramView.ts
-var Q = 56;
+var $ = 56;
 function tn() {
 	let { useMemo: e } = n().react, t = X()((e) => e.samples), i = X()((e) => e.pair?.headroom), { tokens: a } = n().ui, o = e(() => t && i !== void 0 ? en(t.sdr, t.gain, i) : null, [t, i]);
-	if (!o) return r("div", { style: {
-		height: Q,
-		fontSize: 11,
-		color: a.textMuted,
-		display: "flex",
-		alignItems: "center",
-		justifyContent: "center"
-	} }, "No frame");
+	if (!o) return r("div", {
+		role: "img",
+		"aria-label": "HDR histogram: no frame",
+		title: "No frame",
+		style: { height: $ }
+	});
 	let s = Math.max(1, ...o.bins), c = o.bins.length, l = Array.from(o.bins, (e, t) => r("rect", {
 		key: t,
 		x: t,
 		width: .9,
-		y: Q - Q * Math.sqrt(e) / Math.sqrt(s),
-		height: Q * Math.sqrt(e) / Math.sqrt(s),
-		fill: t < o.firstHdrBin ? a.textMuted : a.accent
+		y: $ - $ * Math.sqrt(e) / Math.sqrt(s),
+		height: $ * Math.sqrt(e) / Math.sqrt(s),
+		fill: t < o.firstHdrBin ? a.textMuted : a.textPrimary
 	}));
 	return r("svg", {
-		viewBox: `0 0 ${c} ${Q}`,
+		viewBox: `0 0 ${c} ${$}`,
 		preserveAspectRatio: "none",
 		style: {
 			width: "100%",
-			height: Q,
+			height: $,
 			display: "block"
 		}
 	}, ...l, r("line", {
@@ -1852,65 +1859,83 @@ function tn() {
 		x1: o.firstHdrBin,
 		x2: o.firstHdrBin,
 		y1: 0,
-		y2: Q,
+		y2: $,
 		stroke: a.textSecondary,
 		strokeWidth: .4
 	}));
 }
 //#endregion
 //#region src/Panel.ts
-var $ = { padding: "6px 8px 8px" };
-function nn() {
-	let { useEffect: e } = n().react, { Slider: t } = n().components, { Toggle: i, Section: a, Stack: o, tokens: s } = n().ui, c = n().stores.useDevelopStore, l = c((e) => e.paramBag), u = c((e) => e.params), d = c((e) => e.photoId), f = X()(), p = W(l), m = {
-		margin: 0,
-		fontSize: 10,
-		lineHeight: 1.4,
-		color: s.textMuted
-	};
+var nn = "Open a photo to edit its HDR.", rn = "HDR needs the current processing. Use Update processing in the Develop status bar.", an = {
+	checking: "HDR preview: checking…",
+	"no-hdr-display": "HDR preview: no HDR display",
+	"no-webgpu": "HDR preview: no WebGPU"
+}, on = {
+	display: "flex",
+	alignItems: "center",
+	justifySelf: "start",
+	minHeight: "1rem"
+}, sn = {
+	display: "grid",
+	gridAutoRows: "1fr"
+}, cn = (e) => (String(e).split(".")[1] ?? "").length, ln = (e, t) => Number((Math.round(e / t) * t).toFixed(cn(t)));
+function un() {
+	let { useEffect: e } = n().react, { Slider: t, Panel: i } = n().components, { Toggle: a, Section: o, Stack: s, Badge: c } = n().ui, l = n().stores.useDevelopStore, u = l((e) => e.paramBag), d = l((e) => e.params), f = l((e) => e.photoId), p = X()(), m = G(u);
 	e(() => X().getState().panelMounted(), []);
-	let h = (e) => c.getState().setDynParams(e), g = (e) => void c.getState().commitEdit(`HDR ${e}`);
-	if (!d) return r("div", { style: $ }, r("p", { style: m }, "Open a photo to edit its HDR."));
-	if (!G(u)) return r("div", { style: $ }, r("p", { style: m }, "HDR needs the current processing. Use Update processing in the Develop status bar."));
-	let _ = (e, n, i, a, o) => r(t, {
-		key: n,
-		label: e,
-		value: p[n],
-		min: i,
-		max: a,
-		step: o,
-		defaultValue: Be[n],
-		onChange: (e) => h({ [H[n]]: e }),
-		onCommit: () => g(e.toLowerCase())
-	}), v = f.support === "ok" ? null : Nt[f.support];
-	return r(o, {
-		gap: 8,
-		style: $
-	}, r(i, {
+	let h = (e) => l.getState().setDynParams(e), g = (e) => void l.getState().commitEdit(`HDR ${e}`), _ = (e, t) => r("span", {
+		title: t,
+		style: on
+	}, r(c, null, e)), v = (e) => r(i, { title: "HDR" }, e);
+	if (!f) return v(_("No photo", nn));
+	if (!K(d)) return v(_("Older processing", rn));
+	let y = (e, n, i, a, o, s = e) => {
+		let c = r(t, {
+			key: n,
+			label: e,
+			value: ln(m[n], o),
+			min: i,
+			max: a,
+			step: o,
+			defaultValue: ze[n],
+			onChange: (e) => h({ [U[n]]: e }),
+			onCommit: () => g(s.toLowerCase())
+		});
+		return s === e ? c : r("div", {
+			key: n,
+			role: "group",
+			"aria-label": s,
+			title: s
+		}, c);
+	}, b = p.support === "ok" ? r(a, {
+		checked: p.preview,
+		label: "HDR preview",
+		onChange: (e) => X().getState().setPreview(e)
+	}) : _(an[p.support], Pt[p.support]);
+	return v(r(s, { gap: 4 }, r(a, {
 		key: "on",
-		checked: p.on,
+		checked: m.on,
 		label: "HDR",
 		onChange: (e) => {
-			h(Ve({ on: e })), g(e ? "on" : "off");
+			h(Be({ on: e })), g(e ? "on" : "off");
 		}
-	}), p.on ? r(tn, { key: "histogram" }) : null, p.on ? r(a, {
+	}), m.on ? r(tn, { key: "histogram" }) : null, m.on ? r(o, {
 		key: "rendition",
 		title: "Rendition"
-	}, r(o, { gap: 1 }, _("Headroom", "headroom", .5, 4, .1), _("Start", "start", -3, 0, .05), _("Roll-off", "rolloff", .5, 4, .1), _("Highlight protection", "protection", 0, 100, 1))) : null, p.on ? r(a, {
+	}, r(s, { gap: 2 }, y("Headroom", "headroom", .5, 4, .1), y("Start", "start", -3, 0, .05), y("Roll-off", "rolloff", .5, 4, .1), y("Protection", "protection", 0, 100, 1, "Highlight protection"))) : null, m.on ? r(o, {
 		key: "view",
 		title: "View"
-	}, r(o, { gap: 4 }, r(i, {
-		checked: f.preview && f.support === "ok",
-		label: "HDR preview",
-		onChange: (e) => X().getState().setPreview(e && f.support === "ok")
-	}), v ? r("p", { style: m }, v) : null, r(i, {
-		checked: f.visualize,
+	}, r(s, {
+		gap: 4,
+		style: sn
+	}, b, r(a, {
+		checked: p.visualize,
 		label: "Visualize HDR",
 		onChange: (e) => X().getState().setVisualize(e)
-	}))) : null);
+	}))) : null));
 }
 //#endregion
 //#region src/glsl.ts
-var rn = String(P), an = `float hdRho(float x, float startEv, float rolloffEv) {
+var dn = String(F), fn = `float hdRho(float x, float startEv, float rolloffEv) {
   float k = exp2(clamp(startEv, -3.0, 0.0));
   float span = clamp(rolloffEv, 0.5, 4.0);
   float u = 3.0 * max(log2(max(x, 1e-12) / k), 0.0) / span;
@@ -1929,21 +1954,21 @@ float hdHeadroom(float h) {
 }
 
 float hdEncode(float s, float g, float headroomEv) {
-  float corrected = log2((s * exp2(g) + ${rn}) / (s + ${rn}));
+  float corrected = log2((s * exp2(g) + ${dn}) / (s + ${dn}));
   return clamp(corrected / headroomEv, 0.0, 1.0);
-}`, on = "if (mode == 1) {\n  float hdS = luma(srgbToLinear(clamp(c, 0.0, 1.0)));\n  float hdH = hdHeadroom(headroom);\n  float hdG = on > 0.5 ? hdH * hdRho(slSceneLuma, start, rolloff) * hdGate(hdS, protection) : 0.0;\n  c = vec3(hdEncode(hdS, hdG, hdH));\n}";
+}`, pn = "if (mode == 1) {\n  float hdS = luma(srgbToLinear(clamp(c, 0.0, 1.0)));\n  float hdH = hdHeadroom(headroom);\n  float hdG = on > 0.5 ? hdH * hdRho(slSceneLuma, start, rolloff) * hdGate(hdS, protection) : 0.0;\n  c = vec3(hdEncode(hdS, hdG, hdH));\n}";
 //#endregion
 //#region src/stage.ts
-function sn() {
+function mn() {
 	return {
-		id: Pe,
+		id: Ne,
 		name: "HDR",
 		phase: "output-encode",
 		priority: 1e3,
 		space: { encoding: "perceptual" },
-		glsl: on,
-		helpers: an,
-		uniforms: V.map((e) => ({
+		glsl: pn,
+		helpers: fn,
+		uniforms: H.map((e) => ({
 			key: e.key,
 			glslType: e.type,
 			default: e.def,
@@ -1954,20 +1979,21 @@ function sn() {
 			},
 			label: e.label
 		})),
-		presetScope: "global"
+		presetScope: "global",
+		dormantWhen: { mode: 0 }
 	};
 }
 //#endregion
 //#region src/index.ts
-function cn() {
+function hn() {
 	let e = n().stores.useDevelopStore.getState();
-	e.setDynParams(He()), e.commitEdit("HDR reset");
+	e.setDynParams(Ve()), e.commitEdit("HDR reset");
 }
-function ln(e) {
-	t(e), Lt(), Bt(), e.registerProcessingStage(sn()), e.registerPanel({
-		id: Fe,
+function gn(e) {
+	t(e), Rt(), Bt(), e.registerProcessingStage(mn()), e.registerPanel({
+		id: Pe,
 		title: "HDR",
-		component: nn,
+		component: un,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
@@ -1975,9 +2001,9 @@ function ln(e) {
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: cn
+		onReset: hn
 	}), e.registerSlot({
-		id: Ie,
+		id: Fe,
 		slot: "develop-canvas-overlay",
 		component: $t,
 		order: 50
@@ -1999,21 +2025,21 @@ function ln(e) {
 			step: .1
 		}]
 	}), e.registerExportProcessor({
-		id: Le,
+		id: Ie,
 		label: "HDR",
 		settings: pt,
 		process: (e, t, n, r) => Tt(e, t, n, r, Et())
 	});
 }
-function un() {
+function _n() {
 	c.stop(), dt.clear(), Vt();
 	try {
-		Rt();
+		zt();
 		let e = n();
-		e.unregisterProcessingStage(sn().id), e.unregisterSlot(Ie);
+		e.unregisterProcessingStage(mn().id), e.unregisterSlot(Fe);
 	} catch {}
 }
 //#endregion
-export { ln as activate, un as deactivate };
+export { gn as activate, _n as deactivate };
 
 //# sourceMappingURL=index.js.map

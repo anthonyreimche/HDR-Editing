@@ -112,11 +112,11 @@ export const PROCESSOR_FIELDS: ExportProcessorField[] = [
     default: "off",
     options: [
       { value: "off", label: "Off" },
-      { value: "ultrahdr", label: "Ultra HDR JPEG" },
+      { value: "ultrahdr", label: "Ultra HDR" },
       { value: "avif", label: "HDR AVIF" },
     ],
   },
-  { key: "avifQuality", label: "HDR AVIF quality", hint: "HDR AVIF only.", type: "number", default: DEFAULT_AVIF_QUALITY, min: 1, max: 100, step: 1 },
+  { key: "avifQuality", label: "AVIF quality", hint: "HDR AVIF only.", type: "number", default: DEFAULT_AVIF_QUALITY, min: 1, max: 100, step: 1 },
 ];
 
 export interface ExportDeps {

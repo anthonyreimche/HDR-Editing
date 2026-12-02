@@ -72,4 +72,8 @@ describe("gainStage", () => {
     expect(s.uniforms.map((u) => u.key)).toEqual(FIELDS.map((f) => f.key));
     expect(s.uniforms.find((u) => u.key === "mode")).toMatchObject({ glslType: "int", default: 0 });
   });
+
+  it("sits out of the live view until a capture or an export asks for the gain map", () => {
+    expect(gainStage().dormantWhen).toEqual({ mode: 0 });
+  });
 });

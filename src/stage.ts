@@ -1,7 +1,8 @@
 // The one GPU stage: last of all, after the display transform and every
 // display tool, so the gain is measured against the finished SDR pixel.
 // `space` gives it the unclipped values on version 2. On version 1 the core
-// declares slSceneLuma for it because its GLSL names it.
+// declares slSceneLuma for it because its GLSL names it. It is dormant unless
+// mode is 1, which only a capture or an export asks for (the gain map).
 
 import { GAIN_GLSL, GAIN_HELPERS } from "./glsl";
 import { FIELDS, STAGE_ID } from "./params";
@@ -24,5 +25,6 @@ export function gainStage(): ProcessingStageContribution {
       label: f.label,
     })),
     presetScope: "global",
+    dormantWhen: { mode: 0 },
   };
 }

@@ -6,6 +6,7 @@ import type { CSSProperties, ReactElement } from "react";
 import type { FramePair } from "./frames";
 import { OFFSET, quantizeHeadroom } from "./model";
 import { PREVIEW_WGSL } from "./preview-wgsl";
+import { layerPlacement } from "./placement";
 import { api, h } from "./runtime";
 import type { OverlayRect } from "./safelight";
 
@@ -175,11 +176,7 @@ export function PreviewLayer(props: PreviewProps): ReactElement | null {
 
   if (failed) return null;
   const style: CSSProperties = {
-    position: "absolute",
-    left: `${props.rect.x}px`,
-    top: `${props.rect.y}px`,
-    width: `${props.rect.w}px`,
-    height: `${props.rect.h}px`,
+    ...layerPlacement(props.rect, props.pair),
     pointerEvents: "none",
   };
   return h("canvas", { ref: canvas, style });

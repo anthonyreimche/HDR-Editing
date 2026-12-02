@@ -69,6 +69,20 @@ describe("createPairScheduler", () => {
     expect(published[0]).toMatchObject({ nonce: 1, headroom: 2, geometry: "straighten 2" });
   });
 
+  it("records the frames' size, which their bitmaps no longer report once closed", async () => {
+    const { source, calls } = controlled();
+    const published: (FramePair | null)[] = [];
+    const s = createPairScheduler(source, (p) => published.push(p));
+    s.request(1);
+    const sdr = { width: 2748, height: 1836, close: vi.fn() } as unknown as Closable;
+    const gain = { width: 2748, height: 1836, close: vi.fn() } as unknown as Closable;
+    calls[0].resolve(sdr);
+    calls[1].resolve(gain);
+    await tick();
+    Object.assign(sdr, { width: 0, height: 0 });
+    expect(published[0]).toMatchObject({ width: 2748, height: 1836 });
+  });
+
   it("starts no capture when reading what they render with throws", async () => {
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     const { source, calls } = controlled(() => {

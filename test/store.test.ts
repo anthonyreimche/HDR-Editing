@@ -9,7 +9,7 @@ type Closable = ImageBitmap & { close: ReturnType<typeof vi.fn> };
 type ClosablePair = FramePair & { sdr: Closable; gain: Closable };
 
 const bitmap = () => ({ width: 8, height: 6, close: vi.fn() }) as unknown as Closable;
-const pair = (nonce = 1): ClosablePair => ({ sdr: bitmap(), gain: bitmap(), nonce, headroom: 2, geometry: "" });
+const pair = (nonce = 1): ClosablePair => ({ sdr: bitmap(), gain: bitmap(), width: 8, height: 6, nonce, headroom: 2, geometry: "" });
 const frame = { data: new Uint8ClampedArray(4), width: 1, height: 1 };
 const samples = { sdr: frame, gain: frame };
 const closes = (p: FramePair) => [(p.sdr as Closable).close.mock.calls.length, (p.gain as Closable).close.mock.calls.length];

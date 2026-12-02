@@ -8,28 +8,29 @@ is exactly the photo you had.
 
 ## What it does
 
-- **HDR** switch per photo, in the **HDR** panel. Needs the current processing (photos
-  edited before process versions show *Update processing*).
+- **HDR** switch per photo, in the **HDR Editing** panel. Needs the current processing:
+  a photo edited before process versions shows an *Older processing* badge; use
+  *Update processing* in the Develop status bar.
 - **Headroom** (+0.5…+4 stops): how far above SDR white the brightest highlights go.
   **Start**: where the lift begins, in stops below SDR white. **Roll-off**: how many
-  stops above the start it takes to reach 80 % of the headroom. **Highlight
-  protection**: keeps highlights your edit deliberately darkened from being lifted.
+  stops above the start it takes to reach 80 % of the headroom. **Protection**
+  (highlight protection): keeps highlights your edit deliberately darkened from being lifted.
 - **HDR histogram**: the HDR version's brightness in stops, SDR range and HDR range.
 - **HDR preview**: on an HDR display (Windows with HDR on, macOS), shows the HDR version
   live over the Develop view. Set **Preferences ▸ Extensions ▸ HDR Editing ▸ Display
-  headroom** to what your display can show. It needs WebGPU; the panel says why when it
-  can't run.
+  headroom** to what your display can show. It needs WebGPU. Where it
+  can't run, a badge takes the switch's place and names why; hover it for the details.
 - **Visualize HDR**: on any display, paints the image by how far it goes above SDR white:
   blue (0–1 stop), green (1–2), yellow (2–3), red (3–4); SDR areas show as dimmed grey.
 - **Export ▸ HDR ▸ HDR output**:
-  - **Ultra HDR JPEG** (export format JPEG): a normal JPEG every app can open, with a
+  - **Ultra HDR** (export format JPEG): a normal JPEG every app can open, with a
     gain map that viewers which read Ultra HDR or ISO 21496-1 gain maps (Chrome and
     Android among them) use to show it in HDR. Both Adobe (hdrgm) and ISO 21496-1
     metadata are written; the gain map is stored at the image's size (a viewer scales
     a gain map of another size to the image, as the format allows).
   - **HDR AVIF** (export format JPEG, PNG or WebP; the file becomes .avif): a 10-bit
-    PQ / Rec.2020 AVIF. On Safelight 3.2.0 or later it is built from a lossless render,
-    so a low JPEG quality doesn't show in it (earlier versions use the exported file). It has the
+    PQ / Rec.2020 AVIF, at the **AVIF quality** you set. It is built from a lossless
+    render, so a low JPEG quality doesn't show in it. It has the
     export's output sharpening and size, and carries the exported file's Exif metadata (location only if
     you included it). The export's colour space doesn't apply: the file is always
     Rec.2020 PQ, made from sRGB colour. XMP and other metadata aren't carried. Building it
@@ -57,15 +58,14 @@ from the same SDR frame and gain map. Brightness only: colours keep their hue.
   because its 3.5 MB encoder and the worker that runs it load from the extension's
   folder on first use.
 - Display headroom can't be read from the system, so it's a preference.
-- Export processors that change the file type rely on Safelight 3.0.0's export hooks; with
-  HDR output off, exports are untouched.
+- With HDR output off, exports are untouched.
 - Export add-ons run in the order their sections appear in the Export panel. One below
   HDR that re-encodes the file (a watermark, for example) drops the gain map or the HDR
   AVIF, so turn it off for HDR exports.
 
 ## Requirements
 
-Safelight 3.0.0 or later.
+Safelight 3.2.8 or later.
 
 ## Licence
 

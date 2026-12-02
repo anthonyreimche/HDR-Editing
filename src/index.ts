@@ -10,7 +10,7 @@ import { avifWorker } from "./avif-worker-client";
 import { PROCESSOR_FIELDS, fallbackBoard, liveExportDeps, processExport } from "./export";
 import { DISPLAY_HEADROOM_KEY, HdrOverlay } from "./HdrOverlay";
 import { HdrPanel } from "./Panel";
-import { OVERLAY_ID, PANEL_ID, PROCESSOR_ID, resetPatch } from "./params";
+import { OVERLAY_ID, PANEL_ID, PANEL_TITLE, PROCESSOR_ID, resetPatch } from "./params";
 import { api, initRuntime } from "./runtime";
 import type { SafelightAPI } from "./safelight";
 import { gainStage } from "./stage";
@@ -31,7 +31,7 @@ export function activate(host: SafelightAPI): void {
 
   host.registerPanel({
     id: PANEL_ID,
-    title: "HDR",
+    title: PANEL_TITLE,
     component: HdrPanel,
     // Right after core Basic (order 5), whose tone decisions it extends.
     defaultDock: { module: "develop", direction: "right", order: 5.5, width: 280 },

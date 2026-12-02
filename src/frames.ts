@@ -18,6 +18,10 @@ export interface PairBasis {
 export interface FramePair extends PairBasis {
   sdr: ImageBitmap;
   gain: ImageBitmap;
+  /** The frames' size, the live canvas's buffer they were drawn on; read at
+   *  capture, as a closed bitmap reports 0×0. */
+  width: number;
+  height: number;
   /** The view (useDevelopOverlay().nonce) the pair was captured for. */
   nonce: number;
 }
@@ -61,7 +65,7 @@ export function createPairScheduler(
     const a = sdr.status === "fulfilled" ? sdr.value : null;
     const b = gain.status === "fulfilled" ? gain.value : null;
     if (a && b && a.width >= 2 && a.width === b.width && a.height === b.height) {
-      return { ...basis, sdr: a, gain: b, nonce };
+      return { ...basis, sdr: a, gain: b, width: a.width, height: a.height, nonce };
     }
     a?.close();
     b?.close();

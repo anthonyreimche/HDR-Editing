@@ -106,6 +106,10 @@ export interface ProcessingStageContribution {
    *  `c` clipped to [0, 1] on process version 2, the clip written ahead of its
    *  block and outside its own gate. Hosts before process versions ignore it. */
   space?: StageSpace;
+  /** When the stage changes nothing: uniform key → value. While every listed
+   *  uniform holds its value, the live Develop view leaves the stage out of a
+   *  process version 2 or later photo's program. Needs Safelight 3.2.1. */
+  dormantWhen?: Readonly<Record<string, number | number[] | boolean>>;
 }
 
 export interface PanelContribution {
@@ -187,6 +191,16 @@ export interface SegmentedControlProps {
 export interface SectionProps {
   title: ReactNode;
   right?: ReactNode;
+  children?: ReactNode;
+}
+
+export interface BadgeProps {
+  children?: ReactNode;
+}
+
+export interface PanelProps {
+  title: string;
+  defaultOpen?: boolean;
   children?: ReactNode;
 }
 
@@ -294,6 +308,8 @@ export interface UiKit {
   Row: ComponentType<RowProps>;
   Stack: ComponentType<StackProps>;
   Toggle: ComponentType<ToggleProps>;
+  /** A small 9px pill (11px under Larger text). */
+  Badge: ComponentType<BadgeProps>;
   tokens: Readonly<Record<string, string>>;
   /** Tell the person something without stopping them: a bar in the app's
    *  bottom stack, under your extension's name, with a × to dismiss.
@@ -343,6 +359,9 @@ export interface SafelightAPI {
   };
   components: {
     Slider: ComponentType<SliderProps>;
+    /** Inside a dock panel whose registered title matches, only the content,
+     *  padded as core's panels are. */
+    Panel: ComponentType<PanelProps>;
   };
   ui: UiKit;
   stores: {
