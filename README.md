@@ -65,7 +65,7 @@ from the same SDR frame and gain map. Brightness only: colours keep their hue.
 
 ## Requirements
 
-Safelight 3.2.8 or later.
+Safelight 3.2.10 or later.
 
 ## Licence
 

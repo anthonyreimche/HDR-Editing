@@ -137,19 +137,13 @@ describe("HdrPanel: what it shows", () => {
     expect(outer?.props?.gap).toBe(4);
   });
 
-  it("shows only the switch while HDR is off", () => {
-    dev.setState({ paramBag: { [KEY.on]: 0 } });
-    const el = mount(HdrPanel).render();
-    expect(ofType(el, Toggle)).toHaveLength(1);
-    expect(sliders(el)).toHaveLength(0);
-    expect(ofType(el, HistogramView)).toHaveLength(0);
-  });
-
-  it("shows the histogram, the four sliders and the view toggles while HDR is on", () => {
+  it("shows the histogram, the four sliders and the view toggle, with no switch or Section of its own for HDR", () => {
     const el = mount(HdrPanel).render();
     expect(ofType(el, HistogramView)).toHaveLength(1);
     expect(sliders(el).map((s) => s.props?.label)).toEqual(["Headroom", "Start", "Roll-off", "Protection"]);
-    expect(ofType(el, Toggle).map((t) => labelText(t.props?.label))).toEqual(["HDR", "Visualize HDR"]);
+    expect(ofType(el, Toggle).map((t) => labelText(t.props?.label))).toEqual(["Visualize HDR"]);
+    expect(ofType(el, Section).map((s) => s.props?.title)).toEqual(["Rendition", "View"]);
+    for (const s of ofType(el, Section)) expect(s.props).not.toHaveProperty("onEnabledChange");
   });
 
   it("keeps the slider labels short enough for core's label column, with the full name as a tooltip", () => {
@@ -218,17 +212,6 @@ describe("HdrPanel: what it writes", () => {
       (s.props?.onCommit as () => void)();
       expect(dev.getState().commitEdit).toHaveBeenLastCalledWith(steps[label]);
     }
-  });
-
-  it("switches HDR on and off as one named edit", () => {
-    dev.setState({ paramBag: { [KEY.on]: 0 } });
-    const [toggle] = ofType(mount(HdrPanel).render(), Toggle);
-    (toggle.props?.onChange as (on: boolean) => void)(true);
-    expect(dev.getState().setDynParams).toHaveBeenLastCalledWith({ [KEY.on]: 1 });
-    expect(dev.getState().commitEdit).toHaveBeenLastCalledWith("HDR on");
-    (toggle.props?.onChange as (on: boolean) => void)(false);
-    expect(dev.getState().setDynParams).toHaveBeenLastCalledWith({ [KEY.on]: 0 });
-    expect(dev.getState().commitEdit).toHaveBeenLastCalledWith("HDR off");
   });
 });
 

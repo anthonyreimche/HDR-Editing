@@ -10,7 +10,7 @@ import { avifWorker } from "./avif-worker-client";
 import { PROCESSOR_FIELDS, fallbackBoard, liveExportDeps, processExport } from "./export";
 import { DISPLAY_HEADROOM_KEY, HdrOverlay } from "./HdrOverlay";
 import { HdrPanel } from "./Panel";
-import { OVERLAY_ID, PANEL_ID, PANEL_TITLE, PROCESSOR_ID, resetPatch } from "./params";
+import { KEY, OVERLAY_ID, PANEL_ID, PANEL_TITLE, PROCESSOR_ID, resetPatch } from "./params";
 import { api, initRuntime } from "./runtime";
 import type { SafelightAPI } from "./safelight";
 import { gainStage } from "./stage";
@@ -37,6 +37,7 @@ export function activate(host: SafelightAPI): void {
     defaultDock: { module: "develop", direction: "right", order: 5.5, width: 280 },
     modules: ["develop"],
     onReset: reset,
+    switch: { param: KEY.on },
   });
 
   host.registerSlot({ id: OVERLAY_ID, slot: "develop-canvas-overlay", component: HdrOverlay, order: 50 });

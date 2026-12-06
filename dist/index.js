@@ -1911,17 +1911,10 @@ function un() {
 		label: "HDR preview",
 		onChange: (e) => X().getState().setPreview(e)
 	}) : _(an[p.support], Pt[p.support]);
-	return v(r(s, { gap: 4 }, r(a, {
-		key: "on",
-		checked: m.on,
-		label: "HDR",
-		onChange: (e) => {
-			h(Be({ on: e })), g(e ? "on" : "off");
-		}
-	}), m.on ? r(tn, { key: "histogram" }) : null, m.on ? r(o, {
+	return v(r(s, { gap: 4 }, r(tn, { key: "histogram" }), r(o, {
 		key: "rendition",
 		title: "Rendition"
-	}, r(s, { gap: 2 }, y("Headroom", "headroom", .5, 4, .1), y("Start", "start", -3, 0, .05), y("Roll-off", "rolloff", .5, 4, .1), y("Protection", "protection", 0, 100, 1, "Highlight protection"))) : null, m.on ? r(o, {
+	}, r(s, { gap: 2 }, y("Headroom", "headroom", .5, 4, .1), y("Start", "start", -3, 0, .05), y("Roll-off", "rolloff", .5, 4, .1), y("Protection", "protection", 0, 100, 1, "Highlight protection"))), r(o, {
 		key: "view",
 		title: "View"
 	}, r(s, {
@@ -1931,7 +1924,7 @@ function un() {
 		checked: p.visualize,
 		label: "Visualize HDR",
 		onChange: (e) => X().getState().setVisualize(e)
-	}))) : null));
+	})))));
 }
 //#endregion
 //#region src/glsl.ts
@@ -2001,7 +1994,8 @@ function gn(e) {
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: hn
+		onReset: hn,
+		switch: { param: U.on }
 	}), e.registerSlot({
 		id: Fe,
 		slot: "develop-canvas-overlay",

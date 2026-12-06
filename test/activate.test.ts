@@ -104,6 +104,7 @@ describe("activate", () => {
     activate(host);
     expect(registered.stages.map((s) => s.id)).toEqual([STAGE_ID]);
     expect(registered.panels[0]).toMatchObject({ id: PANEL_ID, title: "HDR", defaultDock: { module: "develop", direction: "right", order: 5.5 } });
+    expect(registered.panels[0].switch).toEqual({ param: KEY.on });
     expect(registered.slots).toMatchObject([{ id: OVERLAY_ID, slot: "develop-canvas-overlay" }]);
     expect(registered.settings[0].fields).toMatchObject([{ key: "displayHeadroom", type: "number", default: 2, min: 0.5, max: 4 }]);
     expect(registered.processors[0]).toMatchObject({ id: PROCESSOR_ID, label: "HDR" });

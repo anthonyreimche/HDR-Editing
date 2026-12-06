@@ -112,6 +112,12 @@ export interface ProcessingStageContribution {
   dormantWhen?: Readonly<Record<string, number | number[] | boolean>>;
 }
 
+/** PanelContribution.switch: the param that turns the panel's effect on. */
+export interface PanelSwitchContribution {
+  /** The qualified param ("<stageId>.<key>"): on from 0.5 up, written as 1 or 0. Needs Safelight 3.2.10. */
+  param: string;
+}
+
 export interface PanelContribution {
   id: string;
   title: string;
@@ -126,6 +132,8 @@ export interface PanelContribution {
   /** The modules the panel may be docked in; omitted, every module (Safelight 3.2.8). */
   modules?: readonly string[];
   onReset?: () => void;
+  /** The panel header's on/off switch, writing `param` as one undo step. Needs Safelight 3.2.10. */
+  switch?: PanelSwitchContribution;
 }
 
 export interface SlotContribution {

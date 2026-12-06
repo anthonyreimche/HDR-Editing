@@ -1,4 +1,4 @@
-// The Develop panel "HDR": the per-photo switch, the HDR histogram, the
+// The Develop panel "HDR" (its on/off switch is the panel header's): the HDR histogram, the
 // rendition sliders, and the two view toggles. A state the panel can't act on
 // (no photo, older processing, no HDR preview here) is a badge whose tooltip
 // says why, as Base Curve shows its own: the kit's Text, and Toggle's and
@@ -6,7 +6,7 @@
 
 import type { CSSProperties, ReactElement } from "react";
 import { HistogramView } from "./HistogramView";
-import { DEFAULTS, isCurrentProcessing, KEY, PANEL_TITLE, paramsPatch, readParams } from "./params";
+import { DEFAULTS, isCurrentProcessing, KEY, PANEL_TITLE, readParams } from "./params";
 import { SUPPORT_TEXT, type PreviewSupport } from "./preview-support";
 import { api, h } from "./runtime";
 import { store } from "./store";
@@ -88,42 +88,29 @@ export function HdrPanel(): ReactElement {
     h(
       Stack,
       { gap: 4 },
-      h(Toggle, {
-        key: "on",
-        checked: p.on,
-        label: "HDR",
-        onChange: (on: boolean) => {
-          write(paramsPatch({ on }));
-          commit(on ? "on" : "off");
-        },
-      }),
-      p.on ? h(HistogramView, { key: "histogram" }) : null,
-      p.on
-        ? h(
-            Section,
-            { key: "rendition", title: "Rendition" },
-            h(
-              Stack,
-              { gap: 2 },
-              slider("Headroom", "headroom", 0.5, 4, 0.1),
-              slider("Start", "start", -3, 0, 0.05),
-              slider("Roll-off", "rolloff", 0.5, 4, 0.1),
-              slider("Protection", "protection", 0, 100, 1, "Highlight protection"),
-            ),
-          )
-        : null,
-      p.on
-        ? h(
-            Section,
-            { key: "view", title: "View" },
-            h(
-              Stack,
-              { gap: 4, style: EQUAL_ROWS },
-              preview,
-              h(Toggle, { checked: session.visualize, label: "Visualize HDR", onChange: (on: boolean) => store().getState().setVisualize(on) }),
-            ),
-          )
-        : null,
+      h(HistogramView, { key: "histogram" }),
+      h(
+        Section,
+        { key: "rendition", title: "Rendition" },
+        h(
+          Stack,
+          { gap: 2 },
+          slider("Headroom", "headroom", 0.5, 4, 0.1),
+          slider("Start", "start", -3, 0, 0.05),
+          slider("Roll-off", "rolloff", 0.5, 4, 0.1),
+          slider("Protection", "protection", 0, 100, 1, "Highlight protection"),
+        ),
+      ),
+      h(
+        Section,
+        { key: "view", title: "View" },
+        h(
+          Stack,
+          { gap: 4, style: EQUAL_ROWS },
+          preview,
+          h(Toggle, { checked: session.visualize, label: "Visualize HDR", onChange: (on: boolean) => store().getState().setVisualize(on) }),
+        ),
+      ),
     ),
   );
 }
