@@ -38,7 +38,7 @@ export interface DevelopStoreState {
    *  edit is untouched. */
   bypassedPanels: Record<string, boolean>;
   setDynParams(patch: Record<string, unknown>): void;
-  commitEdit(label: string): Promise<void>;
+  commitEdit(label: string, options?: { detail?: string }): Promise<void>;
 }
 
 export interface CatalogPhotoLike {

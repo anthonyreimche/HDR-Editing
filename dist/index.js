@@ -1980,7 +1980,7 @@ function mn() {
 //#region src/index.ts
 function hn() {
 	let e = n().stores.useDevelopStore.getState();
-	e.setDynParams(Ve()), e.commitEdit("HDR reset");
+	e.setDynParams(Ve()), e.commitEdit("HDR reset", { detail: "All settings" });
 }
 function gn(e) {
 	t(e), Rt(), Bt(), e.registerProcessingStage(mn()), e.registerPanel({

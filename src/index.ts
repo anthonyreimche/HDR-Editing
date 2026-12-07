@@ -19,7 +19,7 @@ import { clearStore, initStore, unwatchSupport, watchSupport } from "./store";
 function reset(): void {
   const dev = api().stores.useDevelopStore.getState();
   dev.setDynParams(resetPatch());
-  void dev.commitEdit("HDR reset");
+  void dev.commitEdit("HDR reset", { detail: "All settings" });
 }
 
 export function activate(host: SafelightAPI): void {
