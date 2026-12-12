@@ -45,15 +45,16 @@ export function HdrPanel(): ReactElement {
   const photoId = dev((s) => s.photoId);
   const session = store()();
   const p = readParams(paramBag);
+  const t = api().i18n.useT();
 
   useEffect(() => store().getState().panelMounted(), []);
 
   const write = (patch: Record<string, number>) => dev.getState().setDynParams(patch);
   const commit = (what: string) => void dev.getState().commitEdit(`HDR ${what}`);
-  const badge = (text: string, title: string) => h("span", { title, style: BADGE_ROW }, h(Badge, null, text));
+  const badge = (text: string, title: string) => h("span", { title: t(title), style: BADGE_ROW }, h(Badge, null, t(text)));
   // Core's Panel, titled as the dock panel is registered, renders only its
   // content with core's panel padding.
-  const panel = (content: ReactElement) => h(Panel, { title: PANEL_TITLE }, content);
+  const panel = (content: ReactElement) => h(Panel, { id: PANEL_TITLE, title: t(PANEL_TITLE) }, content);
 
   if (!photoId) return panel(badge("No photo", NO_PHOTO));
   if (!isCurrentProcessing(params)) return panel(badge("Older processing", OLDER_PROCESSING));
@@ -63,7 +64,7 @@ export function HdrPanel(): ReactElement {
   const slider = (label: string, key: SliderKey, min: number, max: number, step: number, name = label) => {
     const control = h(Slider, {
       key,
-      label,
+      label: t(label),
       value: snap(p[key], step),
       min,
       max,
@@ -72,14 +73,14 @@ export function HdrPanel(): ReactElement {
       onChange: (v: number) => write({ [KEY[key]]: v }),
       onCommit: () => commit(name.toLowerCase()),
     });
-    return name === label ? control : h("div", { key, role: "group", "aria-label": name, title: name }, control);
+    return name === label ? control : h("div", { key, role: "group", "aria-label": t(name), title: t(name) }, control);
   };
 
   const preview =
     session.support === "ok"
       ? h(Toggle, {
           checked: session.preview,
-          label: "HDR preview",
+          label: t("HDR preview"),
           onChange: (on: boolean) => store().getState().setPreview(on),
         })
       : badge(PREVIEW_BADGE[session.support], SUPPORT_TEXT[session.support]);
@@ -91,7 +92,7 @@ export function HdrPanel(): ReactElement {
       h(HistogramView, { key: "histogram" }),
       h(
         Section,
-        { key: "rendition", title: "Rendition" },
+        { key: "rendition", title: t("Rendition") },
         h(
           Stack,
           { gap: 2 },
@@ -103,12 +104,12 @@ export function HdrPanel(): ReactElement {
       ),
       h(
         Section,
-        { key: "view", title: "View" },
+        { key: "view", title: t("View") },
         h(
           Stack,
           { gap: 4, style: EQUAL_ROWS },
           preview,
-          h(Toggle, { checked: session.visualize, label: "Visualize HDR", onChange: (on: boolean) => store().getState().setVisualize(on) }),
+          h(Toggle, { checked: session.visualize, label: t("Visualize HDR"), onChange: (on: boolean) => store().getState().setVisualize(on) }),
         ),
       ),
     ),

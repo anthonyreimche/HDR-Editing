@@ -6,6 +6,7 @@
 
 declare module "fs/promises" {
   export function readFile(path: string): Promise<Uint8Array<ArrayBuffer>>;
+  export function readdir(path: string): Promise<string[]>;
 }
 
 declare module "path" {

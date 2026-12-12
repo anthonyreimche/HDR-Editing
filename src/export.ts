@@ -56,10 +56,34 @@ export interface Fallback {
   problem: string;
 }
 
-export function describeFallbacks(entries: Fallback[]): string {
+/** api.i18n's `t`; the English, placeholders filled, where none is given. */
+type Translate = (key: string, values?: Readonly<Record<string, string | number>>) => string;
+
+const english: Translate = (key, values) =>
+  key.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+/** The problems this file reports, as the clauses `notify` is given. */
+export const WITHOUT_HDR = "was exported without HDR: ";
+export const WITHOUT_METADATA = "was exported without its metadata: the HDR AVIF couldn't take it";
+export const NEEDS_JPEG = "Ultra HDR needs the JPEG export format";
+export const NEEDS_RASTER = "HDR AVIF needs the JPEG, PNG or WebP export format";
+
+/** One photo's sentence in the notice. A reason other than the export format
+ *  is a fault's own message, shown as it was raised. */
+function describeFallback({ label, problem }: Fallback, t: Translate): string {
+  if (problem === WITHOUT_METADATA) return t("{name} was exported without its metadata: the HDR AVIF couldn't take it", { name: label });
+  if (!problem.startsWith(WITHOUT_HDR)) return `${label} ${problem}`;
+  const reason = problem.slice(WITHOUT_HDR.length);
+  const shown = reason === NEEDS_JPEG || reason === NEEDS_RASTER ? t(reason) : reason;
+  return t("{name} was exported without HDR: {reason}", { name: label, reason: shown });
+}
+
+/** The notice for `entries`, through `t`. An export's tally is always of two
+ *  or more photos, so its count needs no singular. */
+export function describeFallbacks(entries: Fallback[], t: Translate = english): string {
   const [first] = entries;
-  if (entries.length === 1) return `${first.label} ${first.problem}`;
-  return `${entries.length} photos didn't export as asked. First: ${first.label} ${first.problem}`;
+  if (entries.length === 1) return describeFallback(first, t);
+  return t("{count} photos didn't export as asked. First: {first}", { count: entries.length, first: describeFallback(first, t) });
 }
 
 /** An export starts a new tally once this long has passed since the last
@@ -78,6 +102,7 @@ export interface FallbackBoard {
 export function createFallbackBoard(
   notify: (notice: NoticeOptions) => NoticeHandle,
   now: () => number = Date.now,
+  translate: Translate = english,
 ): FallbackBoard {
   let entries: Fallback[] = [];
   let last = 0;
@@ -89,7 +114,7 @@ export function createFallbackBoard(
       last = t;
       entries.push({ label, problem });
       shown?.close();
-      shown = notify({ message: describeFallbacks(entries), tone: "warning" });
+      shown = notify({ message: describeFallbacks(entries, translate), tone: "warning" });
     },
     clear() {
       entries = [];
@@ -99,7 +124,11 @@ export function createFallbackBoard(
   };
 }
 
-export const fallbackBoard = createFallbackBoard((notice) => api().ui.notify(notice));
+export const fallbackBoard = createFallbackBoard(
+  (notice) => api().ui.notify(notice),
+  Date.now,
+  (key, values) => api().i18n.t(key, values),
+);
 
 const DEFAULT_AVIF_QUALITY = 80;
 
@@ -182,7 +211,7 @@ async function renderGainMap(photo: CatalogPhotoLike, longEdge: number | null, d
  *  shown, and handed back. */
 function exportedWithoutHdr(blob: Blob, photo: CatalogPhotoLike, reason: string, deps: ExportDeps): Blob {
   deps.warn(`[hdr-editing] HDR export of ${photo.id} failed, exported without HDR: ${reason}`);
-  deps.notify(photo, `was exported without HDR: ${reason}`);
+  deps.notify(photo, `${WITHOUT_HDR}${reason}`);
   return blob;
 }
 
@@ -204,7 +233,7 @@ async function ultraHdr(
   deps: ExportDeps,
 ): Promise<Blob> {
   if (blob.type !== "image/jpeg") {
-    return exportedWithoutHdr(blob, photo, "Ultra HDR needs the JPEG export format", deps);
+    return exportedWithoutHdr(blob, photo, NEEDS_JPEG, deps);
   }
   const sdr = new Uint8Array(await blob.arrayBuffer());
   const size = jpegSize(sdr);
@@ -226,7 +255,7 @@ async function hdrAvif(
   deps: ExportDeps,
 ): Promise<Blob> {
   if (blob.type !== "image/jpeg" && blob.type !== "image/png" && blob.type !== "image/webp") {
-    return exportedWithoutHdr(blob, photo, "HDR AVIF needs the JPEG, PNG or WebP export format", deps);
+    return exportedWithoutHdr(blob, photo, NEEDS_RASTER, deps);
   }
   const sdr = await sdrBase(blob, photo, context, deps);
   const gain = await renderGainMap(photo, context.longEdge, deps);
@@ -260,7 +289,7 @@ async function withMetadata(avif: Uint8Array, delivered: Blob, photo: CatalogPho
   const withExif = addExif(avif, tiff);
   if (withExif) return withExif;
   deps.warn(`[hdr-editing] the Exif metadata of ${photo.id} couldn't be added to its HDR AVIF.`);
-  deps.notify(photo, "was exported without its metadata: the HDR AVIF couldn't take it");
+  deps.notify(photo, WITHOUT_METADATA);
   return avif;
 }
 

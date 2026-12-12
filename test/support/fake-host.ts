@@ -148,3 +148,21 @@ export function mount(component: () => ReactElement | null): Mounted {
     },
   };
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
+
+/** The host's api.i18n in `language`, from `messages`, keeping every key the
+ *  extension asks for in `asked`. */
+export function fakeI18n(language = "en", messages: Record<string, string> = {}): { i18n: SafelightAPI["i18n"]; asked: Set<string> } {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
+  return {
+    asked,
+    i18n: { t, useT: () => t, language: () => language, useLanguage: () => language, onChange: () => () => {} },
+  };
+}

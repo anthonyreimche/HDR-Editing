@@ -18,6 +18,7 @@ export function HistogramView(): ReactElement {
   // when it was captured during the hover), not the slider's as it moves.
   const headroom = store()((s) => s.pair?.headroom);
   const { tokens } = api().ui;
+  const t = api().i18n.useT();
   // The panel re-renders on every slider tick; the frames only change when a
   // new pair lands.
   const hist = useMemo(
@@ -26,7 +27,7 @@ export function HistogramView(): ReactElement {
   );
   if (!hist) {
     // Empty, as core's histogram is with no data, at the height it will take.
-    return h("div", { role: "img", "aria-label": "HDR histogram: no frame", title: "No frame", style: { height: HEIGHT } });
+    return h("div", { role: "img", "aria-label": t("HDR histogram: no frame"), title: t("No frame"), style: { height: HEIGHT } });
   }
   const peak = Math.max(1, ...hist.bins);
   const n = hist.bins.length;

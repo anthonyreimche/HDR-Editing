@@ -63,9 +63,13 @@ from the same SDR frame and gain map. Brightness only: colours keep their hue.
   HDR that re-encodes the file (a watermark, for example) drops the gain map or the HDR
   AVIF, so turn it off for HDR exports.
 
+## Languages
+
+From 1.2.0, on Safelight 3.2.11 or newer, the panel, Preferences ▸ HDR Editing, the Export panel's HDR section and its notices follow Safelight's language: English, French, German, Simplified Chinese and Traditional Chinese. The translations are in `locales/`, keyed by the English text. Undo's step names stay in English, because they are saved with the edit, and so does the message of an export fault, which is logged as it is raised.
+
 ## Requirements
 
-Safelight 3.2.10 or later.
+Safelight 3.2.11 or later.
 
 ## Licence
 

@@ -1201,30 +1201,43 @@ function st(e, t, n) {
 		i
 	]);
 }
-function ct(e) {
-	let [t] = e;
-	return e.length === 1 ? `${t.label} ${t.problem}` : `${e.length} photos didn't export as asked. First: ${t.label} ${t.problem}`;
+var ct = (e, t) => e.replace(/\{(\w+)\}/g, (e, n) => t?.[n] === void 0 ? e : String(t[n])), lt = "was exported without HDR: ", ut = "was exported without its metadata: the HDR AVIF couldn't take it", dt = "Ultra HDR needs the JPEG export format", ft = "HDR AVIF needs the JPEG, PNG or WebP export format";
+function pt({ label: e, problem: t }, n) {
+	if (t === "was exported without its metadata: the HDR AVIF couldn't take it") return n("{name} was exported without its metadata: the HDR AVIF couldn't take it", { name: e });
+	if (!t.startsWith("was exported without HDR: ")) return `${e} ${t}`;
+	let r = t.slice(26);
+	return n("{name} was exported without HDR: {reason}", {
+		name: e,
+		reason: r === "Ultra HDR needs the JPEG export format" || r === "HDR AVIF needs the JPEG, PNG or WebP export format" ? n(r) : r
+	});
 }
-var lt = 3e5;
-function ut(e, t = Date.now) {
-	let n = [], r = 0, i = null;
+function mt(e, t = ct) {
+	let [n] = e;
+	return e.length === 1 ? pt(n, t) : t("{count} photos didn't export as asked. First: {first}", {
+		count: e.length,
+		first: pt(n, t)
+	});
+}
+var ht = 3e5;
+function gt(e, t = Date.now, n = ct) {
+	let r = [], i = 0, a = null;
 	return {
-		add(a, o) {
-			let s = t();
-			s - r > lt && (n = []), r = s, n.push({
-				label: a,
-				problem: o
-			}), i?.close(), i = e({
-				message: ct(n),
+		add(o, s) {
+			let c = t();
+			c - i > ht && (r = []), i = c, r.push({
+				label: o,
+				problem: s
+			}), a?.close(), a = e({
+				message: mt(r, n),
 				tone: "warning"
 			});
 		},
 		clear() {
-			n = [], i?.close(), i = null;
+			r = [], a?.close(), a = null;
 		}
 	};
 }
-var dt = ut((e) => n().ui.notify(e)), ft = 80, pt = [{
+var _t = gt((e) => n().ui.notify(e), Date.now, (e, t) => n().i18n.t(e, t)), vt = 80, yt = [{
 	key: "output",
 	label: "HDR output",
 	hint: "For photos with HDR on. Ultra HDR needs the JPEG format. HDR AVIF replaces a JPEG, PNG or WebP file with one built from it. It is always Rec.2020 PQ, so the colour space setting doesn't apply, and it carries the Exif metadata only. A photo that can't get HDR is exported as it is, and listed in a notice.",
@@ -1249,54 +1262,54 @@ var dt = ut((e) => n().ui.notify(e)), ft = 80, pt = [{
 	label: "AVIF quality",
 	hint: "HDR AVIF only.",
 	type: "number",
-	default: ft,
+	default: vt,
 	min: 1,
 	max: 100,
 	step: 1
-}], mt = (e, t) => new Blob([new Uint8Array(e)], { type: t });
-function ht(e) {
+}], bt = (e, t) => new Blob([new Uint8Array(e)], { type: t });
+function xt(e) {
 	let t = new Uint8Array(e.width * e.height);
 	for (let n = 0; n < t.length; n++) t[n] = e.data[n * 4];
 	return t;
 }
-function gt(e, t) {
+function St(e, t) {
 	let n = typeof e == "number" ? Math.trunc(e) : NaN;
 	return Number.isNaN(n) ? t - 1 : Math.min(Math.max(n, 0), t - 1);
 }
-function _t(e) {
+function Ct(e) {
 	let t = typeof e == "string" && e.trim() !== "" ? Number(e) : e;
-	return typeof t != "number" || !Number.isFinite(t) ? ft : Math.min(100, Math.max(1, Math.round(t)));
+	return typeof t != "number" || !Number.isFinite(t) ? vt : Math.min(100, Math.max(1, Math.round(t)));
 }
-async function vt(e, t, n) {
+async function wt(e, t, n) {
 	let r = await n.renderGainMap(e, t), i = r && await n.decode(r);
 	if (!i) throw Error("the gain map didn't render");
 	return i;
 }
-function yt(e, t, n, r) {
-	return r.warn(`[hdr-editing] HDR export of ${t.id} failed, exported without HDR: ${n}`), r.notify(t, `was exported without HDR: ${n}`), e;
+function Y(e, t, n, r) {
+	return r.warn(`[hdr-editing] HDR export of ${t.id} failed, exported without HDR: ${n}`), r.notify(t, `${lt}${n}`), e;
 }
-function bt(e, t) {
+function Tt(e, t) {
 	return Math.abs(e.width * t.height - e.height * t.width) <= t.width + t.height;
 }
-async function xt(e, t, n, r, i) {
-	if (e.type !== "image/jpeg") return yt(e, t, "Ultra HDR needs the JPEG export format", i);
+async function Et(e, t, n, r, i) {
+	if (e.type !== "image/jpeg") return Y(e, t, dt, i);
 	let a = new Uint8Array(await e.arrayBuffer()), o = D(a);
 	if (!o) throw Error("the exported JPEG has no size");
-	let s = await vt(t, r, i);
-	if (!bt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
-	return mt(st(a, Me(ht(s), s.width, s.height, 90), n.headroom), "image/jpeg");
+	let s = await wt(t, r, i);
+	if (!Tt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
+	return bt(st(a, Me(xt(s), s.width, s.height, 90), n.headroom), "image/jpeg");
 }
-async function St(e, t, n, r, i, a) {
-	if (e.type !== "image/jpeg" && e.type !== "image/png" && e.type !== "image/webp") return yt(e, t, "HDR AVIF needs the JPEG, PNG or WebP export format", a);
-	let o = await Ct(e, t, i, a), s = await vt(t, i.longEdge, a);
-	if (!bt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
+async function Dt(e, t, n, r, i, a) {
+	if (e.type !== "image/jpeg" && e.type !== "image/png" && e.type !== "image/webp") return Y(e, t, ft, a);
+	let o = await Ot(e, t, i, a), s = await wt(t, i.longEdge, a);
+	if (!Tt(s, o)) throw Error(`the gain map came out ${s.width}×${s.height}, not the shape of the ${o.width}×${o.height} image`);
 	let c = ye(s, o.width, o.height);
 	He(o, c);
 	let l = await a.encodeAvif(o, c, n.headroom, r);
 	if (!p(l)) throw Error("the AVIF has no colour box to mark as PQ");
-	return mt(await wt(l, e, t, a), "image/avif");
+	return bt(await kt(l, e, t, a), "image/avif");
 }
-async function Ct(e, t, n, r) {
+async function Ot(e, t, n, r) {
 	if (!n.settings) {
 		let t = await r.decodeFile(e);
 		if (!t) throw Error("the exported file didn't decode");
@@ -1306,29 +1319,29 @@ async function Ct(e, t, n, r) {
 	if (!a) throw Error("the base image didn't render");
 	return a;
 }
-async function wt(e, t, n, r) {
+async function kt(e, t, n, r) {
 	let i = pe(new Uint8Array(await t.arrayBuffer()));
-	return i ? T(e, i) || (r.warn(`[hdr-editing] the Exif metadata of ${n.id} couldn't be added to its HDR AVIF.`), r.notify(n, "was exported without its metadata: the HDR AVIF couldn't take it"), e) : e;
+	return i ? T(e, i) || (r.warn(`[hdr-editing] the Exif metadata of ${n.id} couldn't be added to its HDR AVIF.`), r.notify(n, ut), e) : e;
 }
-async function Tt(e, t, n, r, i) {
+async function At(e, t, n, r, i) {
 	let a = n.output;
 	if (a !== "ultrahdr" && a !== "avif") return e;
 	try {
 		let o = await i.edit(t.id);
 		if (!o || !K(o.params)) return e;
 		let s = G(o.bag);
-		return s.on ? a === "ultrahdr" ? await xt(e, t, s, r.longEdge, i) : await St(e, t, s, _t(n.avifQuality), r, i) : e;
+		return s.on ? a === "ultrahdr" ? await Et(e, t, s, r.longEdge, i) : await Dt(e, t, s, Ct(n.avifQuality), r, i) : e;
 	} catch (n) {
-		return yt(e, t, n instanceof Error ? n.message : String(n), i);
+		return Y(e, t, n instanceof Error ? n.message : String(n), i);
 	}
 }
-function Et() {
+function jt() {
 	let e = n();
 	return {
 		edit: async (t) => {
 			let n = await e.catalog.getEditState(t);
 			if (!n || n.stack.length === 0) return null;
-			let r = n.stack[gt(n.currentIndex, n.stack.length)];
+			let r = n.stack[St(n.currentIndex, n.stack.length)];
 			return {
 				bag: r.paramBag ?? {},
 				params: r.params
@@ -1381,7 +1394,7 @@ function Et() {
 		warn: (e) => console.warn(e),
 		notify: (e, t) => {
 			try {
-				dt.add(e.filename ?? e.id, t);
+				_t.add(e.filename ?? e.id, t);
 			} catch (e) {
 				console.warn(`[hdr-editing] couldn't show the export notice: ${e instanceof Error ? e.message : String(e)}`);
 			}
@@ -1390,7 +1403,7 @@ function Et() {
 }
 //#endregion
 //#region src/frames.ts
-function Dt(e, t) {
+function Mt(e, t) {
 	let n = !1, r = null, i = !1, a = (t) => {
 		try {
 			return e.capture(t);
@@ -1442,13 +1455,13 @@ function Dt(e, t) {
 }
 //#endregion
 //#region src/preview-wgsl.ts
-var Ot = "\nstruct Params { headroom: f32, weight: f32, offset: f32, pad: f32 };\n@group(0) @binding(0) var sdrTex: texture_2d<f32>;\n@group(0) @binding(1) var gainTex: texture_2d<f32>;\n@group(0) @binding(2) var<uniform> params: Params;\n\nstruct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };\n\n@vertex fn vs(@builtin(vertex_index) i: u32) -> VOut {\n  var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));\n  var out: VOut;\n  out.pos = vec4f(p[i], 0.0, 1.0);\n  out.uv = vec2f((p[i].x + 1.0) * 0.5, (1.0 - p[i].y) * 0.5);\n  return out;\n}\n\nfn decode(c: vec3f) -> vec3f {\n  return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c < vec3f(0.04045));\n}\n\nfn encodeExtended(v: vec3f) -> vec3f {\n  let a = abs(v);\n  let e = select(1.055 * pow(a, vec3f(1.0 / 2.4)) - 0.055, a * 12.92, a < vec3f(0.0031308));\n  return sign(v) * e;\n}\n\nfn texel(t: texture_2d<f32>, uv: vec2f) -> vec4f {\n  let size = vec2f(textureDimensions(t));\n  return textureLoad(t, vec2i(clamp(uv * size, vec2f(0.0), size - 1.0)), 0);\n}\n\n@fragment fn fs(in: VOut) -> @location(0) vec4f {\n  let sdr = decode(texel(sdrTex, in.uv).rgb);\n  let r = texel(gainTex, in.uv).r;\n  let hdr = (sdr + params.offset) * exp2(r * params.headroom * params.weight) - params.offset;\n  return vec4f(encodeExtended(hdr), 1.0);\n}\n";
-function kt(e, t) {
+var Nt = "\nstruct Params { headroom: f32, weight: f32, offset: f32, pad: f32 };\n@group(0) @binding(0) var sdrTex: texture_2d<f32>;\n@group(0) @binding(1) var gainTex: texture_2d<f32>;\n@group(0) @binding(2) var<uniform> params: Params;\n\nstruct VOut { @builtin(position) pos: vec4f, @location(0) uv: vec2f };\n\n@vertex fn vs(@builtin(vertex_index) i: u32) -> VOut {\n  var p = array<vec2f, 3>(vec2f(-1.0, -1.0), vec2f(3.0, -1.0), vec2f(-1.0, 3.0));\n  var out: VOut;\n  out.pos = vec4f(p[i], 0.0, 1.0);\n  out.uv = vec2f((p[i].x + 1.0) * 0.5, (1.0 - p[i].y) * 0.5);\n  return out;\n}\n\nfn decode(c: vec3f) -> vec3f {\n  return select(pow((c + 0.055) / 1.055, vec3f(2.4)), c / 12.92, c < vec3f(0.04045));\n}\n\nfn encodeExtended(v: vec3f) -> vec3f {\n  let a = abs(v);\n  let e = select(1.055 * pow(a, vec3f(1.0 / 2.4)) - 0.055, a * 12.92, a < vec3f(0.0031308));\n  return sign(v) * e;\n}\n\nfn texel(t: texture_2d<f32>, uv: vec2f) -> vec4f {\n  let size = vec2f(textureDimensions(t));\n  return textureLoad(t, vec2i(clamp(uv * size, vec2f(0.0), size - 1.0)), 0);\n}\n\n@fragment fn fs(in: VOut) -> @location(0) vec4f {\n  let sdr = decode(texel(sdrTex, in.uv).rgb);\n  let r = texel(gainTex, in.uv).r;\n  let hdr = (sdr + params.offset) * exp2(r * params.headroom * params.weight) - params.offset;\n  return vec4f(encodeExtended(hdr), 1.0);\n}\n";
+function Pt(e, t) {
 	return Math.min(1, Math.max(0, e / I(t)));
 }
 //#endregion
 //#region src/placement.ts
-function At(e, t) {
+function Ft(e, t) {
 	let n = Math.max(1, t.width), r = Math.max(1, t.height), i = e.w / n, a = e.h / r;
 	return {
 		position: "absolute",
@@ -1463,7 +1476,7 @@ function At(e, t) {
 }
 //#endregion
 //#region src/PreviewLayer.ts
-async function jt(e, t) {
+async function It(e, t) {
 	let n = await navigator.gpu?.requestAdapter();
 	if (!n) return null;
 	let r = await n.requestDevice(), i = !1;
@@ -1481,7 +1494,7 @@ async function jt(e, t) {
 			toneMapping: { mode: "extended" }
 		};
 		n.configure(a);
-		let o = r.createShaderModule({ code: Ot }), s = r.createRenderPipeline({
+		let o = r.createShaderModule({ code: Nt }), s = r.createRenderPipeline({
 			layout: "auto",
 			vertex: {
 				module: o,
@@ -1507,7 +1520,7 @@ async function jt(e, t) {
 		i || r.destroy();
 	}
 }
-function Mt(e, t, n, r, i) {
+function Lt(e, t, n, r, i) {
 	if (n.sdr.width === 0 || n.gain.width === 0) return;
 	let { device: a, context: o, pipeline: s, uniforms: c } = e;
 	t.width !== n.sdr.width && (t.width = n.sdr.width), t.height !== n.sdr.height && (t.height = n.sdr.height);
@@ -1554,7 +1567,7 @@ function Mt(e, t, n, r, i) {
 	}] });
 	m.setPipeline(s), m.setBindGroup(0, f), m.draw(3), m.end(), a.queue.submit([p.finish()]), u.destroy(), d.destroy();
 }
-function Nt(e) {
+function Rt(e) {
 	let { useEffect: t, useRef: i, useState: a } = n().react, o = i(null), s = i(null), c = i(e), l = i(!1), [u, d] = a(!1), f = (e, t) => {
 		l.current || (l.current = !0, console.warn(`[hdr-editing] The HDR preview was hidden: ${e}.`, t)), d(!0);
 	};
@@ -1562,7 +1575,7 @@ function Nt(e) {
 		c.current = e;
 	}), t(() => {
 		let e = !0, t = o.current;
-		if (t) return jt(t, (t, n) => {
+		if (t) return It(t, (t, n) => {
 			e && f(t, n);
 		}).then((n) => {
 			if (!e) {
@@ -1575,7 +1588,7 @@ function Nt(e) {
 			}
 			s.current = n;
 			let r = c.current;
-			Mt(n, t, r.pair, r.headroom, r.weight);
+			Lt(n, t, r.pair, r.headroom, r.weight);
 		}).catch((t) => {
 			e && f("the GPU could not be set up", t);
 		}), () => {
@@ -1584,7 +1597,7 @@ function Nt(e) {
 	}, []), t(() => {
 		let t = s.current;
 		if (t && o.current) try {
-			Mt(t, o.current, e.pair, e.headroom, e.weight);
+			Lt(t, o.current, e.pair, e.headroom, e.weight);
 		} catch (e) {
 			f("drawing failed", e);
 		}
@@ -1595,25 +1608,25 @@ function Nt(e) {
 	]), u ? null : r("canvas", {
 		ref: o,
 		style: {
-			...At(e.rect, e.pair),
+			...Ft(e.rect, e.pair),
 			pointerEvents: "none"
 		}
 	});
 }
 //#endregion
 //#region src/preview-support.ts
-var Pt = {
+var zt = {
 	checking: "Checking the display…",
 	"no-hdr-display": "This display isn't in HDR mode. Turn on HDR in the system's display settings.",
 	"no-webgpu": "The HDR preview needs WebGPU, which isn't available here."
-}, Ft = "(dynamic-range: high)";
-function It() {
+}, Bt = "(dynamic-range: high)";
+function Vt() {
 	return {
-		hdrDisplay: () => window.matchMedia(Ft).matches,
+		hdrDisplay: () => window.matchMedia(Bt).matches,
 		adapter: async () => !!await navigator.gpu?.requestAdapter()
 	};
 }
-async function Lt(e = It()) {
+async function Ht(e = Vt()) {
 	if (!e.hdrDisplay()) return "no-hdr-display";
 	try {
 		return await e.adapter() ? "ok" : "no-webgpu";
@@ -1623,9 +1636,9 @@ async function Lt(e = It()) {
 }
 //#endregion
 //#region src/store.ts
-var Y = null;
-function Rt() {
-	zt(), Y = n().stores.create((e, t) => ({
+var X = null;
+function Ut() {
+	Wt(), X = n().stores.create((e, t) => ({
 		pair: null,
 		samples: null,
 		panels: 0,
@@ -1645,32 +1658,32 @@ function Rt() {
 		setSupport: (t) => e({ support: t })
 	}));
 }
-function X() {
-	if (!Y) throw Error("[hdr-editing] store() called before activate()");
-	return Y;
+function Z() {
+	if (!X) throw Error("[hdr-editing] store() called before activate()");
+	return X;
 }
-function zt() {
-	Y?.getState().setPair(null, null);
+function Wt() {
+	X?.getState().setPair(null, null);
 }
-var Z = null;
-function Bt() {
-	Vt();
+var Gt = null;
+function Kt() {
+	qt();
 	let e = 0, t = () => {
 		let t = ++e;
-		Lt().then((n) => {
-			t === e && Y?.getState().setSupport(n);
+		Ht().then((n) => {
+			t === e && X?.getState().setSupport(n);
 		});
-	}, n = window.matchMedia(Ft);
-	n.addEventListener("change", t), Z = () => {
+	}, n = window.matchMedia(Bt);
+	n.addEventListener("change", t), Gt = () => {
 		e++, n.removeEventListener("change", t);
 	}, t();
 }
-function Vt() {
-	Z?.(), Z = null;
+function qt() {
+	Gt?.(), Gt = null;
 }
 //#endregion
 //#region src/visualize.ts
-var Ht = [
+var Jt = [
 	[
 		63,
 		167,
@@ -1691,56 +1704,56 @@ var Ht = [
 		55,
 		95
 	]
-], Ut = .01, Q = [
+], Yt = .01, Q = [
 	0,
 	0,
 	0
 ];
-function Wt(e, t, n, r, i, a, o) {
+function Xt(e, t, n, r, i, a, o) {
 	Q[0] = L[n], Q[1] = L[r], Q[2] = L[i];
 	let s = me(Q), c = Math.log2(Math.max(ve(s, a / 255, o, 1), 1e-6));
-	if (c <= Ut) {
+	if (c <= Yt) {
 		let n = Math.round(Math.round(_e(s) * 255) * .5);
 		e[t] = n, e[t + 1] = n, e[t + 2] = n;
 		return;
 	}
-	let l = Ht[Math.min(3, Math.ceil(c) - 1)];
+	let l = Jt[Math.min(3, Math.ceil(c) - 1)];
 	e[t] = l[0], e[t + 1] = l[1], e[t + 2] = l[2];
 }
-function Gt(e, t, n) {
+function Zt(e, t, n) {
 	let r = new Uint8ClampedArray(e.width * e.height * 4);
 	for (let i = 0; i < e.width * e.height; i++) {
 		let a = i * 4;
-		Wt(r, a, e.data[a], e.data[a + 1], e.data[a + 2], t.data[a], n), r[a + 3] = 255;
+		Xt(r, a, e.data[a], e.data[a + 1], e.data[a + 2], t.data[a], n), r[a + 3] = 255;
 	}
 	return r;
 }
 //#endregion
 //#region src/VisualizeLayer.ts
-var Kt = 1024;
-function qt(e) {
+var Qt = 1024;
+function $t(e) {
 	let { useEffect: t, useRef: i } = n().react, a = i(null);
 	return t(() => {
-		let t = a.current, n = z(e.pair.sdr, Kt), r = z(e.pair.gain, Kt);
-		t && n && r && (t.width = n.width, t.height = n.height, t.getContext("2d")?.putImageData(new ImageData(Gt(n, r, e.headroom), n.width, n.height), 0, 0));
+		let t = a.current, n = z(e.pair.sdr, Qt), r = z(e.pair.gain, Qt);
+		t && n && r && (t.width = n.width, t.height = n.height, t.getContext("2d")?.putImageData(new ImageData(Zt(n, r, e.headroom), n.width, n.height), 0, 0));
 	}, [e.pair, e.headroom]), r("canvas", {
 		ref: a,
 		style: {
-			...At(e.rect, e.pair),
+			...Ft(e.rect, e.pair),
 			imageRendering: "pixelated",
 			pointerEvents: "none"
 		}
 	});
 }
-var Jt = "displayHeadroom", Yt = [
+var en = "displayHeadroom", tn = [
 	"straighten",
 	"crop",
 	"transform"
-], Xt = ([e], [t]) => e < t ? -1 : +(e > t);
-function Zt(e) {
-	return JSON.stringify(Yt.map((t) => e[t]), (e, t) => typeof t == "object" && t && !Array.isArray(t) ? Object.fromEntries(Object.entries(t).sort(Xt)) : t);
+], nn = ([e], [t]) => e < t ? -1 : +(e > t);
+function rn(e) {
+	return JSON.stringify(tn.map((t) => e[t]), (e, t) => typeof t == "object" && t && !Array.isArray(t) ? Object.fromEntries(Object.entries(t).sort(nn)) : t);
 }
-function Qt(e) {
+function an(e) {
 	let t = null;
 	if (e) try {
 		let n = z(e.sdr, 256), r = z(e.gain, 256);
@@ -1751,29 +1764,29 @@ function Qt(e) {
 	} catch (e) {
 		console.warn("[hdr-editing] The histogram frame could not be read back.", e);
 	}
-	X().getState().setPair(e, t);
+	Z().getState().setPair(e, t);
 }
-function $t() {
-	let { useEffect: e, useRef: t, useState: i } = n().react, a = n().stores.useDevelopStore, o = a((e) => e.photoId), s = a((e) => e.previewParams ?? e.params), c = a((e) => e.previewParamBag ?? e.paramBag), l = a((e) => Object.keys(e.bypassedPanels).length > 0), { rect: u, nonce: d } = n().develop.useDevelopOverlay(), f = X()(), p = t(null), [, m] = i(0), h = G(c), g = !!o && h.on && K(s), _ = f.preview && f.support === "ok", v = g && (f.panels > 0 || _ || f.visualize);
+function on() {
+	let { useEffect: e, useRef: t, useState: i } = n().react, a = n().stores.useDevelopStore, o = a((e) => e.photoId), s = a((e) => e.previewParams ?? e.params), c = a((e) => e.previewParamBag ?? e.paramBag), l = a((e) => Object.keys(e.bypassedPanels).length > 0), { rect: u, nonce: d } = n().develop.useDevelopOverlay(), f = Z()(), p = t(null), [, m] = i(0), h = G(c), g = !!o && h.on && K(s), _ = f.preview && f.support === "ok", v = g && (f.panels > 0 || _ || f.visualize);
 	e(() => n().settings.onChange((e) => {
 		e === "displayHeadroom" && m((e) => e + 1);
 	}), []), e(() => {
 		if (!v) return;
-		let e = Dt({
+		let e = Mt({
 			basis: () => {
 				let e = a.getState();
 				return {
 					headroom: G(e.previewParamBag ?? e.paramBag).headroom,
-					geometry: Zt(e.previewParams ?? e.params)
+					geometry: rn(e.previewParams ?? e.params)
 				};
 			},
 			capture: (e) => {
 				let t = a.getState();
 				return n().develop.captureFrame(t.previewParams ?? t.params, e ? { paramBag: e } : void 0);
 			}
-		}, Qt);
+		}, an);
 		return p.current = e, () => {
-			e.stop(), p.current = null, zt();
+			e.stop(), p.current = null, Wt();
 		};
 	}, [v]), e(() => {
 		let e = !1;
@@ -1791,26 +1804,26 @@ function $t() {
 		l
 	]);
 	let y = f.pair;
-	if (!g || l || !u || !y || y.nonce !== d || y.geometry !== Zt(s)) return null;
-	let { headroom: b } = y, x = kt(n().settings.get(Jt, 2), b);
+	if (!g || l || !u || !y || y.nonce !== d || y.geometry !== rn(s)) return null;
+	let { headroom: b } = y, x = Pt(n().settings.get(en, 2), b);
 	return r("div", { style: {
 		position: "absolute",
 		inset: 0,
 		pointerEvents: "none"
-	} }, _ ? r(Nt, {
+	} }, _ ? r(Rt, {
 		key: "preview",
 		pair: y,
 		headroom: b,
 		weight: x,
 		rect: u
-	}) : null, f.visualize ? r(qt, {
+	}) : null, f.visualize ? r($t, {
 		key: "visualize",
 		pair: y,
 		headroom: b,
 		rect: u
 	}) : null);
 }
-function en(e, t, n) {
+function sn(e, t, n) {
 	let r = Math.ceil(I(n)), i = (r - -8) * 4, a = new Uint32Array(i), o = 2 ** -8;
 	for (let r = 0; r < e.width * e.height; r++) {
 		let s = r * 4, c = me([
@@ -1830,34 +1843,34 @@ function en(e, t, n) {
 //#endregion
 //#region src/HistogramView.ts
 var $ = 56;
-function tn() {
-	let { useMemo: e } = n().react, t = X()((e) => e.samples), i = X()((e) => e.pair?.headroom), { tokens: a } = n().ui, o = e(() => t && i !== void 0 ? en(t.sdr, t.gain, i) : null, [t, i]);
-	if (!o) return r("div", {
+function cn() {
+	let { useMemo: e } = n().react, t = Z()((e) => e.samples), i = Z()((e) => e.pair?.headroom), { tokens: a } = n().ui, o = n().i18n.useT(), s = e(() => t && i !== void 0 ? sn(t.sdr, t.gain, i) : null, [t, i]);
+	if (!s) return r("div", {
 		role: "img",
-		"aria-label": "HDR histogram: no frame",
-		title: "No frame",
+		"aria-label": o("HDR histogram: no frame"),
+		title: o("No frame"),
 		style: { height: $ }
 	});
-	let s = Math.max(1, ...o.bins), c = o.bins.length, l = Array.from(o.bins, (e, t) => r("rect", {
+	let c = Math.max(1, ...s.bins), l = s.bins.length, u = Array.from(s.bins, (e, t) => r("rect", {
 		key: t,
 		x: t,
 		width: .9,
-		y: $ - $ * Math.sqrt(e) / Math.sqrt(s),
-		height: $ * Math.sqrt(e) / Math.sqrt(s),
-		fill: t < o.firstHdrBin ? a.textMuted : a.textPrimary
+		y: $ - $ * Math.sqrt(e) / Math.sqrt(c),
+		height: $ * Math.sqrt(e) / Math.sqrt(c),
+		fill: t < s.firstHdrBin ? a.textMuted : a.textPrimary
 	}));
 	return r("svg", {
-		viewBox: `0 0 ${c} ${$}`,
+		viewBox: `0 0 ${l} ${$}`,
 		preserveAspectRatio: "none",
 		style: {
 			width: "100%",
 			height: $,
 			display: "block"
 		}
-	}, ...l, r("line", {
+	}, ...u, r("line", {
 		key: "white",
-		x1: o.firstHdrBin,
-		x2: o.firstHdrBin,
+		x1: s.firstHdrBin,
+		x2: s.firstHdrBin,
 		y1: 0,
 		y2: $,
 		stroke: a.textSecondary,
@@ -1866,69 +1879,72 @@ function tn() {
 }
 //#endregion
 //#region src/Panel.ts
-var nn = "Open a photo to edit its HDR.", rn = "HDR needs the current processing. Use Update processing in the Develop status bar.", an = {
+var ln = "Open a photo to edit its HDR.", un = "HDR needs the current processing. Use Update processing in the Develop status bar.", dn = {
 	checking: "HDR preview: checking…",
 	"no-hdr-display": "HDR preview: no HDR display",
 	"no-webgpu": "HDR preview: no WebGPU"
-}, on = {
+}, fn = {
 	display: "flex",
 	alignItems: "center",
 	justifySelf: "start",
 	minHeight: "1rem"
-}, sn = {
+}, pn = {
 	display: "grid",
 	gridAutoRows: "1fr"
-}, cn = (e) => (String(e).split(".")[1] ?? "").length, ln = (e, t) => Number((Math.round(e / t) * t).toFixed(cn(t)));
-function un() {
-	let { useEffect: e } = n().react, { Slider: t, Panel: i } = n().components, { Toggle: a, Section: o, Stack: s, Badge: c } = n().ui, l = n().stores.useDevelopStore, u = l((e) => e.paramBag), d = l((e) => e.params), f = l((e) => e.photoId), p = X()(), m = G(u);
-	e(() => X().getState().panelMounted(), []);
-	let h = (e) => l.getState().setDynParams(e), g = (e) => void l.getState().commitEdit(`HDR ${e}`), _ = (e, t) => r("span", {
-		title: t,
-		style: on
-	}, r(c, null, e)), v = (e) => r(i, { title: "HDR" }, e);
-	if (!f) return v(_("No photo", nn));
-	if (!K(d)) return v(_("Older processing", rn));
-	let y = (e, n, i, a, o, s = e) => {
+}, mn = (e) => (String(e).split(".")[1] ?? "").length, hn = (e, t) => Number((Math.round(e / t) * t).toFixed(mn(t)));
+function gn() {
+	let { useEffect: e } = n().react, { Slider: t, Panel: i } = n().components, { Toggle: a, Section: o, Stack: s, Badge: c } = n().ui, l = n().stores.useDevelopStore, u = l((e) => e.paramBag), d = l((e) => e.params), f = l((e) => e.photoId), p = Z()(), m = G(u), h = n().i18n.useT();
+	e(() => Z().getState().panelMounted(), []);
+	let g = (e) => l.getState().setDynParams(e), _ = (e) => void l.getState().commitEdit(`HDR ${e}`), v = (e, t) => r("span", {
+		title: h(t),
+		style: fn
+	}, r(c, null, h(e))), y = (e) => r(i, {
+		id: "HDR",
+		title: h("HDR")
+	}, e);
+	if (!f) return y(v("No photo", ln));
+	if (!K(d)) return y(v("Older processing", un));
+	let b = (e, n, i, a, o, s = e) => {
 		let c = r(t, {
 			key: n,
-			label: e,
-			value: ln(m[n], o),
+			label: h(e),
+			value: hn(m[n], o),
 			min: i,
 			max: a,
 			step: o,
 			defaultValue: ze[n],
-			onChange: (e) => h({ [U[n]]: e }),
-			onCommit: () => g(s.toLowerCase())
+			onChange: (e) => g({ [U[n]]: e }),
+			onCommit: () => _(s.toLowerCase())
 		});
 		return s === e ? c : r("div", {
 			key: n,
 			role: "group",
-			"aria-label": s,
-			title: s
+			"aria-label": h(s),
+			title: h(s)
 		}, c);
-	}, b = p.support === "ok" ? r(a, {
+	}, x = p.support === "ok" ? r(a, {
 		checked: p.preview,
-		label: "HDR preview",
-		onChange: (e) => X().getState().setPreview(e)
-	}) : _(an[p.support], Pt[p.support]);
-	return v(r(s, { gap: 4 }, r(tn, { key: "histogram" }), r(o, {
+		label: h("HDR preview"),
+		onChange: (e) => Z().getState().setPreview(e)
+	}) : v(dn[p.support], zt[p.support]);
+	return y(r(s, { gap: 4 }, r(cn, { key: "histogram" }), r(o, {
 		key: "rendition",
-		title: "Rendition"
-	}, r(s, { gap: 2 }, y("Headroom", "headroom", .5, 4, .1), y("Start", "start", -3, 0, .05), y("Roll-off", "rolloff", .5, 4, .1), y("Protection", "protection", 0, 100, 1, "Highlight protection"))), r(o, {
+		title: h("Rendition")
+	}, r(s, { gap: 2 }, b("Headroom", "headroom", .5, 4, .1), b("Start", "start", -3, 0, .05), b("Roll-off", "rolloff", .5, 4, .1), b("Protection", "protection", 0, 100, 1, "Highlight protection"))), r(o, {
 		key: "view",
-		title: "View"
+		title: h("View")
 	}, r(s, {
 		gap: 4,
-		style: sn
-	}, b, r(a, {
+		style: pn
+	}, x, r(a, {
 		checked: p.visualize,
-		label: "Visualize HDR",
-		onChange: (e) => X().getState().setVisualize(e)
+		label: h("Visualize HDR"),
+		onChange: (e) => Z().getState().setVisualize(e)
 	})))));
 }
 //#endregion
 //#region src/glsl.ts
-var dn = String(F), fn = `float hdRho(float x, float startEv, float rolloffEv) {
+var _n = String(F), vn = `float hdRho(float x, float startEv, float rolloffEv) {
   float k = exp2(clamp(startEv, -3.0, 0.0));
   float span = clamp(rolloffEv, 0.5, 4.0);
   float u = 3.0 * max(log2(max(x, 1e-12) / k), 0.0) / span;
@@ -1947,20 +1963,20 @@ float hdHeadroom(float h) {
 }
 
 float hdEncode(float s, float g, float headroomEv) {
-  float corrected = log2((s * exp2(g) + ${dn}) / (s + ${dn}));
+  float corrected = log2((s * exp2(g) + ${_n}) / (s + ${_n}));
   return clamp(corrected / headroomEv, 0.0, 1.0);
-}`, pn = "if (mode == 1) {\n  float hdS = luma(srgbToLinear(clamp(c, 0.0, 1.0)));\n  float hdH = hdHeadroom(headroom);\n  float hdG = on > 0.5 ? hdH * hdRho(slSceneLuma, start, rolloff) * hdGate(hdS, protection) : 0.0;\n  c = vec3(hdEncode(hdS, hdG, hdH));\n}";
+}`, yn = "if (mode == 1) {\n  float hdS = luma(srgbToLinear(clamp(c, 0.0, 1.0)));\n  float hdH = hdHeadroom(headroom);\n  float hdG = on > 0.5 ? hdH * hdRho(slSceneLuma, start, rolloff) * hdGate(hdS, protection) : 0.0;\n  c = vec3(hdEncode(hdS, hdG, hdH));\n}";
 //#endregion
 //#region src/stage.ts
-function mn() {
+function bn() {
 	return {
 		id: Ne,
 		name: "HDR",
 		phase: "output-encode",
 		priority: 1e3,
 		space: { encoding: "perceptual" },
-		glsl: pn,
-		helpers: fn,
+		glsl: yn,
+		helpers: vn,
 		uniforms: H.map((e) => ({
 			key: e.key,
 			glslType: e.type,
@@ -1978,15 +1994,15 @@ function mn() {
 }
 //#endregion
 //#region src/index.ts
-function hn() {
+function xn() {
 	let e = n().stores.useDevelopStore.getState();
 	e.setDynParams(Ve()), e.commitEdit("HDR reset", { detail: "All settings" });
 }
-function gn(e) {
-	t(e), Rt(), Bt(), e.registerProcessingStage(mn()), e.registerPanel({
+function Sn(e) {
+	t(e), Ut(), Kt(), e.registerProcessingStage(bn()), e.registerPanel({
 		id: Pe,
 		title: "HDR",
-		component: un,
+		component: gn,
 		defaultDock: {
 			module: "develop",
 			direction: "right",
@@ -1994,12 +2010,12 @@ function gn(e) {
 			width: 280
 		},
 		modules: ["develop"],
-		onReset: hn,
+		onReset: xn,
 		switch: { param: U.on }
 	}), e.registerSlot({
 		id: Fe,
 		slot: "develop-canvas-overlay",
-		component: $t,
+		component: on,
 		order: 50
 	}), e.registerSettings({
 		title: "HDR Editing",
@@ -2009,7 +2025,7 @@ function gn(e) {
 			"display"
 		],
 		fields: [{
-			key: Jt,
+			key: en,
 			label: "Display headroom (stops)",
 			hint: "How far above SDR white your display can go. The HDR preview scales its highlights to fit; no system API reports it.",
 			type: "number",
@@ -2021,19 +2037,19 @@ function gn(e) {
 	}), e.registerExportProcessor({
 		id: Ie,
 		label: "HDR",
-		settings: pt,
-		process: (e, t, n, r) => Tt(e, t, n, r, Et())
+		settings: yt,
+		process: (e, t, n, r) => At(e, t, n, r, jt())
 	});
 }
-function _n() {
-	c.stop(), dt.clear(), Vt();
+function Cn() {
+	c.stop(), _t.clear(), qt();
 	try {
-		zt();
+		Wt();
 		let e = n();
-		e.unregisterProcessingStage(mn().id), e.unregisterSlot(Fe);
+		e.unregisterProcessingStage(bn().id), e.unregisterSlot(Fe);
 	} catch {}
 }
 //#endregion
-export { gn as activate, _n as deactivate };
+export { Sn as activate, Cn as deactivate };
 
 //# sourceMappingURL=index.js.map

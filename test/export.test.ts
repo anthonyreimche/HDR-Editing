@@ -14,6 +14,7 @@ import type { ExportProcessorContext, SafelightAPI } from "../src/safelight";
 import { MPF_SIG } from "../src/ultrahdr";
 import { avifForExif } from "./support/avif-exif-fixture";
 import { avifLike } from "./support/avif-fixture";
+import { fakeI18n } from "./support/fake-host";
 
 const PHOTO = { id: "p1", exif: {} };
 // The export's long-edge setting: the core's JPEG is 40 px wide, as the render.
@@ -437,7 +438,7 @@ describe("liveExportDeps", () => {
     const renderPhotos = vi.fn(async () => rendered);
     const notify = vi.fn(() => ({ update: vi.fn(), close: vi.fn() }));
     const assetUrl = (path: string) => `app://bundle/__plugins__/hdr-editing/${path}`;
-    initRuntime({ assetUrl, catalog: { getEditState }, export: { renderPhotos }, ui: { notify } } as unknown as SafelightAPI);
+    initRuntime({ assetUrl, catalog: { getEditState }, export: { renderPhotos }, ui: { notify }, i18n: fakeI18n().i18n } as unknown as SafelightAPI);
     return { getEditState, renderPhotos, notify };
   }
 

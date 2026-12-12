@@ -7,7 +7,7 @@ import { SUPPORT_TEXT } from "../src/preview-support";
 import { initRuntime } from "../src/runtime";
 import type { SafelightAPI, StoreApi } from "../src/safelight";
 import { initStore, store } from "../src/store";
-import { createStore, fakeReact, mount, type FakeElement } from "./support/fake-host";
+import { createStore, fakeI18n, fakeReact, mount, type FakeElement } from "./support/fake-host";
 
 interface DevState {
   photoId: string | null;
@@ -91,6 +91,7 @@ beforeEach(() => {
     stores: { create: createStore, useDevelopStore: dev },
     components: { Slider, Panel },
     ui: { Toggle, Section, Stack, Badge, tokens },
+    i18n: fakeI18n().i18n,
   } as unknown as SafelightAPI);
   initStore();
 });
