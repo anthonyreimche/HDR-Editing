@@ -296,6 +296,13 @@ export interface RenderedPhotoLike {
   blob: Blob | null;
   width: number;
   height: number;
+  /** Why there is no image, worded for the user, where that is known. Needs
+   *  Safelight 3.3.1. */
+  failure?: string;
+  /** What the image was made from, when that isn't the original in full:
+   *  "preview", "decoder", "smaller" or a word a later Safelight adds. Needs
+   *  Safelight 3.3.1. */
+  standIn?: string;
 }
 
 export interface ExportSettingsPatch {

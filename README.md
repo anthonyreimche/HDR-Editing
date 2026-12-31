@@ -37,7 +37,9 @@ is exactly the photo you had.
     takes several seconds for a typical photo and longer for a large one at full size, in
     a background worker, so Safelight stays as responsive as during any other export.
     A photo that can't get HDR is exported as it is, and a notice in the corner of the
-    window lists those photos and why.
+    window lists those photos and why. The notice also names a photo whose HDR file
+    wasn't made from the whole original, such as a RAW Safelight can't open yet, which
+    is exported from the camera's preview.
     Its colour description is written in both the file's colour box and the AV1 stream;
     it is checked in Chromium.
 

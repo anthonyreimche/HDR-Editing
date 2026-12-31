@@ -4,7 +4,7 @@ import { readNclx } from "../src/avif-box";
 import { readExif } from "../src/avif-exif";
 import type { AvifJob, AvifReply } from "../src/avif-job";
 import { avifWorker, type AvifWorkerLike } from "../src/avif-worker-client";
-import { fallbackBoard, historyCursor, liveExportDeps, processExport, sameShape, type ExportDeps } from "../src/export";
+import { fallbackBoard, HDR_FROM, HDR_FROM_LESS, historyCursor, liveExportDeps, processExport, sameShape, type ExportDeps } from "../src/export";
 import type { FrameSample } from "../src/frame";
 import { encodeGreyJpeg } from "../src/jpeg-encode";
 import { concat, parseJpeg, payloadOf, segment, startsWith } from "../src/jpeg";
@@ -41,8 +41,8 @@ type SpiedDeps = ExportDeps & {
 function deps(over: Partial<ExportDeps> = {}): SpiedDeps {
   return {
     edit: async () => ({ bag: { [KEY.on]: 1, [KEY.headroom]: 2 }, params: { processVersion: 2 } }),
-    renderGainMap: vi.fn(async () => new Blob(["png"], { type: "image/png" })),
-    renderBase: vi.fn(async () => new Blob(["base"], { type: "image/png" })),
+    renderGainMap: vi.fn(async () => ({ blob: new Blob(["png"], { type: "image/png" }) })),
+    renderBase: vi.fn(async () => ({ blob: new Blob(["base"], { type: "image/png" }) })),
     decode: async () => frame(40, 30, 128),
     decodeFile: vi.fn(async () => frame(40, 30, 200)),
     encodeAvif: async () => avifLike(),
@@ -98,6 +98,45 @@ describe("processExport", () => {
     await processExport(blob, PHOTO, { output: "ultrahdr" }, CTX, d);
     expect(d.notify).toHaveBeenCalledTimes(1);
     expect(d.notify).toHaveBeenCalledWith(PHOTO, expect.stringContaining("catalogue offline"));
+  });
+
+  describe("a render that isn't the whole photo", () => {
+    const made = (standIn?: string) => vi.fn(async () => ({ blob: new Blob(["png"], { type: "image/png" }), standIn }));
+
+    it("names the photo once and still delivers the HDR file", async () => {
+      const ultra = deps({ renderGainMap: made("preview") });
+      expect(gainMapOf(new Uint8Array(await (await processExport(sdrJpeg(), PHOTO, { output: "ultrahdr" }, CTX, ultra)).arrayBuffer())).width).toBe(40);
+      expect(ultra.notify.mock.calls).toEqual([[PHOTO, HDR_FROM.preview]]);
+
+      const avif = deps({ renderGainMap: made("decoder"), renderBase: made("decoder") });
+      expect((await processExport(sdrJpeg(), PHOTO, { output: "avif" }, CTX_SETTINGS, avif)).type).toBe("image/avif");
+      expect(avif.notify.mock.calls).toEqual([[PHOTO, HDR_FROM.decoder]]);
+    });
+
+    it("tells of either of the AVIF's renders, and of a way it has no words for", async () => {
+      const base = deps({ renderBase: made("smaller") });
+      await processExport(sdrJpeg(), PHOTO, { output: "avif" }, CTX_SETTINGS, base);
+      expect(base.notify.mock.calls).toEqual([[PHOTO, HDR_FROM.smaller]]);
+      const gain = deps({ renderGainMap: made("something-new") });
+      await processExport(sdrJpeg(), PHOTO, { output: "avif" }, CTX_SETTINGS, gain);
+      expect(gain.notify.mock.calls).toEqual([[PHOTO, HDR_FROM_LESS]]);
+    });
+
+    it("says nothing of it when the file went out without HDR", async () => {
+      const d = deps({ renderGainMap: made("preview"), decode: async () => null });
+      await processExport(sdrJpeg(), PHOTO, { output: "ultrahdr" }, CTX, d);
+      expect(d.notify.mock.calls).toEqual([[PHOTO, expect.stringContaining("without HDR")]]);
+    });
+
+    it("gives Safelight's reason when a render fails", async () => {
+      const failed = vi.fn(async () => ({ blob: null, failure: "There isn't enough memory." }));
+      const blob = sdrJpeg();
+      const map = deps({ renderGainMap: failed });
+      expect(await processExport(blob, PHOTO, { output: "ultrahdr" }, CTX, map)).toBe(blob);
+      const base = deps({ renderBase: failed });
+      expect(await processExport(blob, PHOTO, { output: "avif" }, CTX_SETTINGS, base)).toBe(blob);
+      for (const d of [map, base]) expect(d.notify.mock.calls).toEqual([[PHOTO, "was exported without HDR: There isn't enough memory."]]);
+    });
   });
 
   describe("Ultra HDR", () => {
@@ -211,8 +250,8 @@ describe("processExport", () => {
       it("builds the SDR image from a lossless render with the export's settings, not the delivered file", async () => {
         const encodeAvif = vi.fn(encodeStub);
         const d = deps({
-          renderBase: vi.fn(async () => lossless),
-          renderGainMap: vi.fn(async () => gainPng),
+          renderBase: vi.fn(async () => ({ blob: lossless })),
+          renderGainMap: vi.fn(async () => ({ blob: gainPng })),
           decode: async (png) => byBlob(png),
           encodeAvif,
         });
@@ -476,8 +515,8 @@ describe("liveExportDeps", () => {
   // from the delivered file, which has the export's own settings.
   it("renders the gain map as a lossless, unsharpened PNG by patching the stage's output mode, over a copy of the patch", async () => {
     const { renderPhotos } = host(null);
-    const blob = await liveExportDeps().renderGainMap(PHOTO, 3000);
-    expect(blob).toBeInstanceOf(Blob);
+    const out = await liveExportDeps().renderGainMap(PHOTO, 3000);
+    expect(out?.blob).toBeInstanceOf(Blob);
     expect(renderPhotos).toHaveBeenCalledWith(
       [PHOTO],
       { format: "image/png", longEdge: 3000, colorSpace: "srgb", sharpenAmount: 0, includeMetadata: false },
@@ -522,7 +561,7 @@ describe("liveExportDeps", () => {
   // are the values the HDR rendition is derived from.
   it("renders the AVIF's base image as a lossless sRGB PNG that keeps the export's size and sharpening", async () => {
     const { renderPhotos } = host(null);
-    const blob = await liveExportDeps().renderBase(PHOTO, {
+    const out = await liveExportDeps().renderBase(PHOTO, {
       format: "image/jpeg",
       quality: 0.4,
       longEdge: 3000,
@@ -532,7 +571,7 @@ describe("liveExportDeps", () => {
       includeMetadata: true,
       includeLocation: true,
     });
-    expect(blob).toBeInstanceOf(Blob);
+    expect(out?.blob).toBeInstanceOf(Blob);
     expect(renderPhotos).toHaveBeenCalledWith([PHOTO], {
       format: "image/png",
       quality: 0.4,
@@ -548,7 +587,7 @@ describe("liveExportDeps", () => {
 
   it("has no base image when the render returns none", async () => {
     host(null, [{ blob: null, width: 0, height: 0 }]);
-    expect(await liveExportDeps().renderBase(PHOTO, { longEdge: 100 })).toBeNull();
+    expect((await liveExportDeps().renderBase(PHOTO, { longEdge: 100 }))?.blob).toBeNull();
     host(null, []);
     expect(await liveExportDeps().renderBase(PHOTO, { longEdge: 100 })).toBeNull();
   });
@@ -557,7 +596,7 @@ describe("liveExportDeps", () => {
     host(null, []);
     expect(await liveExportDeps().renderGainMap(PHOTO, 100)).toBeNull();
     host(null, [{ blob: null, width: 0, height: 0 }]);
-    expect(await liveExportDeps().renderGainMap(PHOTO, 100)).toBeNull();
+    expect((await liveExportDeps().renderGainMap(PHOTO, 100))?.blob).toBeNull();
   });
 
   describe("HDR AVIF in the worker", () => {

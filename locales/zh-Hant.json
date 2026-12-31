@@ -33,6 +33,11 @@
   "No frame": "無畫面",
   "{name} was exported without HDR: {reason}": "{name} 已在沒有 HDR 的情況下匯出：{reason}",
   "{name} was exported without its metadata: the HDR AVIF couldn't take it": "{name} 已在沒有中繼資料的情況下匯出：HDR AVIF 無法容納這些中繼資料",
+  "{name} was exported in HDR from the camera's preview: Safelight can't open the RAW yet": "{name} 已使用相機預覽以 HDR 匯出：Safelight 尚無法開啟該 RAW",
+  "{name} was exported in HDR with a backup decoder: the usual one failed, so colours and detail may differ": "{name} 已使用備用解碼器以 HDR 匯出：慣用的解碼器失敗，色彩和細節可能有所不同",
+  "{name} was exported in HDR smaller than asked: the whole photo is too large for this computer": "{name} 以 HDR 匯出的尺寸小於所要求的尺寸：完整相片對這台電腦來說過大",
+  "{name} was exported in HDR from what could be read: the file is cut short on disk": "{name} 已使用可讀取的部分以 HDR 匯出：磁碟上的檔案不完整",
+  "{name} was exported in HDR, but not from the whole photo": "{name} 已以 HDR 匯出，但並非由完整相片產生",
   "Ultra HDR needs the JPEG export format": "Ultra HDR 需要 JPEG 匯出格式",
   "HDR AVIF needs the JPEG, PNG or WebP export format": "HDR AVIF 需要 JPEG、PNG 或 WebP 匯出格式",
   "{count} photos didn't export as asked. First: {first}": "{count} 張相片未依要求匯出。第一張：{first}"

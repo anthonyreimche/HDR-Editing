@@ -44,6 +44,7 @@ import type {
   ExportSettingsPatch,
   NoticeHandle,
   NoticeOptions,
+  RenderedPhotoLike,
 } from "./safelight";
 import { assembleUltraHdr } from "./ultrahdr";
 
@@ -65,13 +66,24 @@ const english: Translate = (key, values) =>
 /** The problems this file reports, as the clauses `notify` is given. */
 export const WITHOUT_HDR = "was exported without HDR: ";
 export const WITHOUT_METADATA = "was exported without its metadata: the HDR AVIF couldn't take it";
+/** An HDR file that wasn't made from the whole photo, by what Safelight says its
+ *  renders were made from instead (RenderedPhotoLike.standIn). */
+export const HDR_FROM: Readonly<Record<string, string>> = {
+  preview: "was exported in HDR from the camera's preview: Safelight can't open the RAW yet",
+  decoder: "was exported in HDR with a backup decoder: the usual one failed, so colours and detail may differ",
+  smaller: "was exported in HDR smaller than asked: the whole photo is too large for this computer",
+  incomplete: "was exported in HDR from what could be read: the file is cut short on disk",
+};
+export const HDR_FROM_LESS = "was exported in HDR, but not from the whole photo";
 export const NEEDS_JPEG = "Ultra HDR needs the JPEG export format";
 export const NEEDS_RASTER = "HDR AVIF needs the JPEG, PNG or WebP export format";
 
 /** One photo's sentence in the notice. A reason other than the export format
  *  is a fault's own message, shown as it was raised. */
 function describeFallback({ label, problem }: Fallback, t: Translate): string {
-  if (problem === WITHOUT_METADATA) return t("{name} was exported without its metadata: the HDR AVIF couldn't take it", { name: label });
+  if (problem === WITHOUT_METADATA || problem === HDR_FROM_LESS || Object.values(HDR_FROM).includes(problem)) {
+    return t(`{name} ${problem}`, { name: label });
+  }
   if (!problem.startsWith(WITHOUT_HDR)) return `${label} ${problem}`;
   const reason = problem.slice(WITHOUT_HDR.length);
   const shown = reason === NEEDS_JPEG || reason === NEEDS_RASTER ? t(reason) : reason;
@@ -148,15 +160,19 @@ export const PROCESSOR_FIELDS: ExportProcessorField[] = [
   { key: "avifQuality", label: "AVIF quality", hint: "HDR AVIF only.", type: "number", default: DEFAULT_AVIF_QUALITY, min: 1, max: 100, step: 1 },
 ];
 
+/** One of Safelight's renders: its image, or why there is none, and what it was
+ *  made from when that isn't the whole photo. */
+export type Render = Pick<RenderedPhotoLike, "blob" | "failure" | "standIn">;
+
 export interface ExportDeps {
   /** The photo's saved stage params and develop params, or null. */
   edit(photoId: string): Promise<{ bag: Record<string, unknown>; params: unknown } | null>;
   /** A lossless PNG of the photo's gain map at the export's long-edge setting
    *  (null: original size). */
-  renderGainMap(photo: CatalogPhotoLike, longEdge: number | null): Promise<Blob | null>;
+  renderGainMap(photo: CatalogPhotoLike, longEdge: number | null): Promise<Render | null>;
   /** A lossless sRGB PNG of the photo with the export's settings (size,
    *  output sharpening), without metadata: the AVIF's SDR base image. */
-  renderBase(photo: CatalogPhotoLike, settings: Readonly<ExportSettingsPatch>): Promise<Blob | null>;
+  renderBase(photo: CatalogPhotoLike, settings: Readonly<ExportSettingsPatch>): Promise<Render | null>;
   /** A lossless PNG, read back without any colour conversion. */
   decode(png: Blob): Promise<FrameSample | null>;
   /** The file the core delivered, read back as sRGB. */
@@ -200,11 +216,26 @@ function avifQuality(value: unknown): number {
   return Math.min(100, Math.max(1, Math.round(n)));
 }
 
-async function renderGainMap(photo: CatalogPhotoLike, longEdge: number | null, deps: ExportDeps): Promise<FrameSample> {
-  const png = await deps.renderGainMap(photo, longEdge);
-  const frame = png && (await deps.decode(png));
-  if (!frame) throw new Error("the gain map didn't render");
-  return frame;
+/** A render's pixels, and what they were made from. */
+interface Source {
+  frame: FrameSample;
+  standIn?: string;
+}
+
+/** `render` read back; throws Safelight's reason for having no image, or
+ *  `problem` when it gave none. */
+async function readBack(render: Render | null, problem: string, deps: ExportDeps): Promise<Source> {
+  const frame = render?.blob && (await deps.decode(render.blob));
+  if (!frame) throw new Error(render?.failure ?? problem);
+  return { frame, standIn: render.standIn };
+}
+
+const renderGainMap = async (photo: CatalogPhotoLike, longEdge: number | null, deps: ExportDeps): Promise<Source> =>
+  readBack(await deps.renderGainMap(photo, longEdge), "the gain map didn't render", deps);
+
+/** Tells the user of an HDR file made from less than the whole photo. */
+function tellStandIn(photo: CatalogPhotoLike, standIn: string | undefined, deps: ExportDeps): void {
+  if (standIn) deps.notify(photo, HDR_FROM[standIn] ?? HDR_FROM_LESS);
 }
 
 /** The file as it was exported, for a reason the user should hear: logged,
@@ -238,12 +269,14 @@ async function ultraHdr(
   const sdr = new Uint8Array(await blob.arrayBuffer());
   const size = jpegSize(sdr);
   if (!size) throw new Error("the exported JPEG has no size");
-  const gain = await renderGainMap(photo, longEdge, deps);
+  const { frame: gain, standIn } = await renderGainMap(photo, longEdge, deps);
   if (!sameShape(gain, size)) {
     throw new Error(`the gain map came out ${gain.width}×${gain.height}, not the shape of the ${size.width}×${size.height} image`);
   }
   const map = encodeGreyJpeg(greyChannel(gain), gain.width, gain.height, GAIN_MAP_QUALITY);
-  return blobOf(assembleUltraHdr(sdr, map, p.headroom), "image/jpeg");
+  const file = blobOf(assembleUltraHdr(sdr, map, p.headroom), "image/jpeg");
+  tellStandIn(photo, standIn, deps);
+  return file;
 }
 
 async function hdrAvif(
@@ -257,8 +290,9 @@ async function hdrAvif(
   if (blob.type !== "image/jpeg" && blob.type !== "image/png" && blob.type !== "image/webp") {
     return exportedWithoutHdr(blob, photo, NEEDS_RASTER, deps);
   }
-  const sdr = await sdrBase(blob, photo, context, deps);
-  const gain = await renderGainMap(photo, context.longEdge, deps);
+  const base = await sdrBase(blob, photo, context, deps);
+  const map = await renderGainMap(photo, context.longEdge, deps);
+  const [sdr, gain] = [base.frame, map.frame];
   if (!sameShape(gain, sdr)) {
     throw new Error(`the gain map came out ${gain.width}×${gain.height}, not the shape of the ${sdr.width}×${sdr.height} image`);
   }
@@ -266,19 +300,18 @@ async function hdrAvif(
   checkGainMapSize(sdr, fitted);
   const avif = await deps.encodeAvif(sdr, fitted, p.headroom, quality);
   if (!patchNclx(avif)) throw new Error("the AVIF has no colour box to mark as PQ");
-  return blobOf(await withMetadata(avif, blob, photo, deps), "image/avif");
+  const file = blobOf(await withMetadata(avif, blob, photo, deps), "image/avif");
+  tellStandIn(photo, base.standIn ?? map.standIn, deps);
+  return file;
 }
 
-async function sdrBase(delivered: Blob, photo: CatalogPhotoLike, context: ExportProcessorContext, deps: ExportDeps): Promise<FrameSample> {
+async function sdrBase(delivered: Blob, photo: CatalogPhotoLike, context: ExportProcessorContext, deps: ExportDeps): Promise<Source> {
   if (!context.settings) {
     const frame = await deps.decodeFile(delivered);
     if (!frame) throw new Error("the exported file didn't decode");
-    return frame;
+    return { frame };
   }
-  const png = await deps.renderBase(photo, context.settings);
-  const frame = png && (await deps.decode(png));
-  if (!frame) throw new Error("the base image didn't render");
-  return frame;
+  return readBack(await deps.renderBase(photo, context.settings), "the base image didn't render", deps);
 }
 
 /** The AVIF with the Exif block of the file the core delivered, if it had one.
@@ -334,7 +367,7 @@ export function liveExportDeps(): ExportDeps {
         includeMetadata: false,
         includeLocation: false,
       });
-      return out?.blob ?? null;
+      return out ?? null;
     },
     renderGainMap: async (photo, longEdge) => {
       const [out] = await a.export.renderPhotos(
@@ -343,7 +376,7 @@ export function liveExportDeps(): ExportDeps {
         undefined,
         { paramBag: { ...GAIN_MAP_PATCH } },
       );
-      return out?.blob ?? null;
+      return out ?? null;
     },
     decode: async (png) => {
       const bitmap = await createImageBitmap(png, { colorSpaceConversion: "none", premultiplyAlpha: "none" });

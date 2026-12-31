@@ -9,7 +9,7 @@ import { readdir, readFile } from "fs/promises";
 import { dirname, join } from "path";
 import { fileURLToPath } from "url";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { NEEDS_JPEG, NEEDS_RASTER, WITHOUT_HDR, WITHOUT_METADATA, describeFallbacks } from "../src/export";
+import { HDR_FROM, HDR_FROM_LESS, NEEDS_JPEG, NEEDS_RASTER, WITHOUT_HDR, WITHOUT_METADATA, describeFallbacks } from "../src/export";
 import { HistogramView } from "../src/HistogramView";
 import { activate, deactivate } from "../src/index";
 import { KEY } from "../src/params";
@@ -151,7 +151,7 @@ function shownKeys(): string[] {
 
   const fallback = (problem: string) => ({ label: "IMG_1.jpg", problem });
   const t = i18n.t;
-  for (const problem of [WITHOUT_HDR + NEEDS_JPEG, WITHOUT_HDR + NEEDS_RASTER, WITHOUT_HDR + "a fault", WITHOUT_METADATA]) {
+  for (const problem of [WITHOUT_HDR + NEEDS_JPEG, WITHOUT_HDR + NEEDS_RASTER, WITHOUT_HDR + "a fault", WITHOUT_METADATA, ...Object.values(HDR_FROM), HDR_FROM_LESS]) {
     describeFallbacks([fallback(problem)], t);
   }
   describeFallbacks([fallback(WITHOUT_METADATA), fallback(WITHOUT_METADATA)], t);
@@ -197,5 +197,6 @@ describe("HDR Editing in other languages", () => {
       fr["{name} was exported without HDR: {reason}"].replace("{name}", "IMG_1.jpg").replace("{reason}", fr[NEEDS_JPEG]),
     );
     expect(describeFallbacks([{ label: "IMG_1.jpg", problem: WITHOUT_HDR + "wasm missing" }], t)).toContain("wasm missing");
+    expect(describeFallbacks([{ label: "IMG_1.jpg", problem: HDR_FROM.preview }], t)).toBe(fr[`{name} ${HDR_FROM.preview}`].replace("{name}", "IMG_1.jpg"));
   });
 });

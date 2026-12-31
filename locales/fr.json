@@ -33,6 +33,11 @@
   "No frame": "Aucune image",
   "{name} was exported without HDR: {reason}": "{name} a été exportée sans HDR : {reason}",
   "{name} was exported without its metadata: the HDR AVIF couldn't take it": "{name} a été exportée sans ses métadonnées : le fichier HDR AVIF ne pouvait pas les contenir",
+  "{name} was exported in HDR from the camera's preview: Safelight can't open the RAW yet": "{name} a été exportée en HDR à partir de l'aperçu de l'appareil photo : Safelight ne peut pas encore ouvrir le RAW",
+  "{name} was exported in HDR with a backup decoder: the usual one failed, so colours and detail may differ": "{name} a été exportée en HDR avec un décodeur de secours : le décodeur habituel a échoué, les couleurs et les détails peuvent différer",
+  "{name} was exported in HDR smaller than asked: the whole photo is too large for this computer": "{name} a été exportée en HDR en plus petit que demandé : la photo entière est trop grande pour cet ordinateur",
+  "{name} was exported in HDR from what could be read: the file is cut short on disk": "{name} a été exportée en HDR à partir de ce qui a pu être lu : le fichier est tronqué sur le disque",
+  "{name} was exported in HDR, but not from the whole photo": "{name} a été exportée en HDR, mais pas à partir de la photo entière",
   "Ultra HDR needs the JPEG export format": "Ultra HDR nécessite le format d'exportation JPEG",
   "HDR AVIF needs the JPEG, PNG or WebP export format": "HDR AVIF nécessite le format d'exportation JPEG, PNG ou WebP",
   "{count} photos didn't export as asked. First: {first}": "{count} photos n'ont pas été exportées comme demandé. Première : {first}"
