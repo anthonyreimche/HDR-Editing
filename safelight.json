@@ -3,7 +3,7 @@
   "name": "HDR Editing",
   "version": "1.2.1",
   "description": "HDR from your edit: highlights brighter than SDR white up to a headroom you choose, an HDR preview on HDR displays, Visualize HDR, an HDR histogram, and Ultra HDR JPEG (gain map) or HDR AVIF export.",
-  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/HDR-Editing@main/media/icon.jpg",
+  "icon": "https://cdn.jsdelivr.net/gh/anthonyreimche/HDR-Editing@main/media/icon-2.jpg",
   "author": "Anthony Reimche",
   "main": "dist/index.js",
   "license": "MIT",
