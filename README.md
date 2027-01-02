@@ -6,6 +6,8 @@ your SDR edit had to squeeze below white get room above it, up to a headroom you
 Your edit is still the SDR version, so every Safelight tool works as before and HDR off
 is exactly the photo you had.
 
+![With HDR on, Visualize HDR colours the parts of a sunrise that go above white, and Headroom takes them further.](media/clip-visualize.webp)
+
 ## What it does
 
 - **HDR** switch per photo, in the **HDR Editing** panel. Needs the current processing:
